@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "pattern": "**/*.php",
+      "rule": "Use English for code identifiers (classes, methods, variables, database columns). Use Indonesian ONLY for UI text (labels, messages, notifications, buttons)."
+    },
+    {
+      "pattern": "**/*.vue",
+      "rule": "Use <script setup> Composition API. Use Lucide icons, never emoji. Use Tailwind CSS utility classes only. Avoid custom CSS unless absolutely necessary."
+    },
+    {
+      "pattern": "**/*.php",
+      "rule": "Every create/update endpoint MUST use a dedicated Form Request class for validation. Controller actions must not contain inline validation logic."
+    },
+    {
+      "pattern": "**/*.php",
+      "rule": "Business logic MUST be in Service classes (app/Services/). Controllers should only orchestrate: call service, return Inertia response or redirect."
+    },
+    {
+      "pattern": "app/Http/Controllers/**",
+      "rule": "Use authorization via Policy or Spatie middleware (e.g., ->middleware('can:create,App\\Models\\Property')). Never check roles manually inside controller methods."
+    },
+    {
+      "pattern": "app/Models/**",
+      "rule": "Define $fillable, $casts (including enum casts), and all relationships. Use SoftDeletes trait on all master and transactional data models."
+    },
+    {
+      "pattern": "database/migrations/**",
+      "rule": "Use foreignId() for foreign keys. Use softDeletes() for soft delete columns. Use decimal(15,2) for all money columns. Add unique compound indexes where needed to prevent duplicates."
+    },
+    {
+      "pattern": "**/*.php",
+      "rule": "Use PHP 8.3+ backed enums in app/Enums/ for all status fields. Store the enum value string in database, cast via $casts in models."
+    },
+    {
+      "pattern": "**/*.php",
+      "rule": "Use database transactions (DB::transaction) for all multi-table operations: reservations, check-in, check-out, room transfers, payment verification."
+    },
+    {
+      "pattern": "**/*.php",
+      "rule": "Use eager loading (->with() or ->load()) to prevent N+1 queries. Use ->paginate() (not ->get()) for all list endpoints."
+    },
+    {
+      "pattern": "resources/js/**/*.vue",
+      "rule": "Use Inertia usePage().props for accessing shared data (auth user, permissions, flash messages). Use useForm for form handling. Use Link component for navigation."
+    },
+    {
+      "pattern": "resources/js/**/*.vue",
+      "rule": "Sidebar submenu that is currently open must stay open when navigating between pages within that submenu. Active menu item must be detected based on current route."
+    }
+  ]
+}

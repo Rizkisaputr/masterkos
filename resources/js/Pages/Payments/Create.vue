@@ -1,0 +1,74 @@
+<script setup>
+import { Link } from '@inertiajs/vue3';
+import { ArrowLeft, Save } from '@lucide/vue';
+import { useForm } from '@inertiajs/vue3';
+import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
+import Card from '@/Components/Card.vue';
+import FormInput from '@/Components/FormInput.vue';
+import FormSelect from '@/Components/FormSelect.vue';
+
+const props = defineProps({ bills: Array, tenants: Array, paymentMethods: Array });
+
+const form = useForm({
+    bill_id: '',
+    tenant_id: '',
+    payment_method_id: '',
+    payment_date: '',
+    amount: '',
+    reference_number: '',
+    notes: '',
+});
+
+function submit() {
+    form.post(route('payments.store'));
+}
+</script>
+
+<template>
+    <DashboardLayout title="Catat Pembayaran">
+        <div class="max-w-2xl mx-auto space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Catat Pembayaran</h1>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Pembayaran / Buat</p>
+                </div>
+                <Link :href="route('payments.index')" class="btn-secondary inline-flex items-center space-x-1">
+                    <ArrowLeft class="h-4 w-4" />
+                    <span>Kembali</span>
+                </Link>
+            </div>
+
+            <Card>
+                <form @submit.prevent="submit" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormSelect v-model="form.bill_id" label="Tagihan" :options="(bills || []).map(b => ({value: b.id, label: b.bill_number}))" :error="form.errors.bill_id" required />
+                        <FormSelect v-model="form.tenant_id" label="Penghuni" :options="(tenants || []).map(t => ({value: t.id, label: t.name}))" :error="form.errors.tenant_id" required />
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormSelect v-model="form.payment_method_id" label="Metode Pembayaran" :options="(paymentMethods || []).map(m => ({value: m.id, label: m.name}))" :error="form.errors.payment_method_id" required />
+                        <FormInput v-model="form.payment_date" label="Tanggal Bayar" :error="form.errors.payment_date" type="date" required />
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormInput v-model="form.amount" label="Jumlah" :error="form.errors.amount" type="number" required />
+                        <FormInput v-model="form.reference_number" label="No. Referensi" :error="form.errors.reference_number" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Catatan</label>
+                        <textarea v-model="form.notes" rows="3" class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 border-gray-300 text-gray-900 placeholder-gray-400"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end space-x-3">
+                        <Link :href="route('payments.index')" class="btn-secondary">Batal</Link>
+                        <button type="submit" class="btn-primary inline-flex items-center space-x-1" :disabled="form.processing">
+                            <Save class="h-4 w-4" />
+                            <span>Simpan</span>
+                        </button>
+                    </div>
+                </form>
+            </Card>
+        </div>
+    </DashboardLayout>
+</template>

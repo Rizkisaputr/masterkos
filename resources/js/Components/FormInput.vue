@@ -1,0 +1,44 @@
+<script setup>
+defineProps({
+    modelValue: [String, Number],
+    label: String,
+    error: String,
+    help: String,
+    type: {
+        type: String,
+        default: 'text',
+    },
+    placeholder: String,
+    disabled: Boolean,
+    required: Boolean,
+});
+
+const emit = defineEmits(['update:modelValue']);
+</script>
+
+<template>
+    <div>
+        <label v-if="label" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            {{ label }}
+            <span v-if="required" class="text-red-500">*</span>
+        </label>
+        <input
+            :value="modelValue"
+            @input="emit('update:modelValue', $event.target.value)"
+            :type="type"
+            :placeholder="placeholder"
+            :disabled="disabled"
+            :required="required"
+            class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm transition-colors
+                disabled:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60
+                dark:disabled:bg-gray-800
+                focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500
+                dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600
+                dark:placeholder-gray-400
+                border-gray-300 text-gray-900 placeholder-gray-400"
+            :class="error ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''"
+        />
+        <p v-if="error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ error }}</p>
+        <p v-if="help && !error" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ help }}</p>
+    </div>
+</template>

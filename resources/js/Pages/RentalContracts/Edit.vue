@@ -1,0 +1,118 @@
+<script setup>
+import { Link } from '@inertiajs/vue3';
+import { ArrowLeft, Save } from '@lucide/vue';
+import { useForm } from '@inertiajs/vue3';
+import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
+import Card from '@/Components/Card.vue';
+import FormInput from '@/Components/FormInput.vue';
+import FormSelect from '@/Components/FormSelect.vue';
+
+const props = defineProps({
+    contract: Object,
+    tenants: Array,
+    properties: Array,
+});
+
+const form = useForm({
+    tenant_id: props.contract.tenant_id,
+    property_id: props.contract.property_id,
+    room_id: props.contract.room_id || '',
+    start_date: props.contract.start_date || '',
+    end_date: props.contract.end_date || '',
+    rental_cycle: props.contract.rental_cycle || 'monthly',
+    rental_duration: props.contract.rental_duration ?? '',
+    rental_price: props.contract.rental_price ?? '',
+    deposit_amount: props.contract.deposit_amount ?? '',
+    administration_fee: props.contract.administration_fee ?? '',
+    due_day: props.contract.due_day ?? '',
+    late_fee_type: props.contract.late_fee_type || 'percentage',
+    late_fee_amount: props.contract.late_fee_amount ?? '',
+    status: props.contract.status || 'draft',
+    notes: props.contract.notes || '',
+});
+
+function submit() {
+    form.put(route('rental-contracts.update', props.contract.id));
+}
+</script>
+
+<template>
+    <DashboardLayout title="Edit Kontrak Sewa">
+        <div class="max-w-2xl mx-auto space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Edit Kontrak Sewa</h1>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ contract.contract_number }} / Edit</p>
+                </div>
+                <Link :href="route('rental-contracts.index')" class="btn-secondary inline-flex items-center space-x-1">
+                    <ArrowLeft class="h-4 w-4" />
+                    <span>Kembali</span>
+                </Link>
+            </div>
+
+            <Card>
+                <form @submit.prevent="submit" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormSelect v-model="form.tenant_id" label="Penghuni" :options="props.tenants.map(t => ({value: t.id, label: t.name}))" :error="form.errors.tenant_id" required />
+                        <FormSelect v-model="form.property_id" label="Properti" :options="props.properties.map(p => ({value: p.id, label: p.name}))" :error="form.errors.property_id" required />
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormInput v-model="form.room_id" label="ID Kamar" :error="form.errors.room_id" type="number" />
+                        <FormInput v-model="form.rental_price" label="Harga Sewa" :error="form.errors.rental_price" type="number" />
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormInput v-model="form.start_date" label="Tanggal Mulai" :error="form.errors.start_date" type="date" />
+                        <FormInput v-model="form.end_date" label="Tanggal Berakhir" :error="form.errors.end_date" type="date" />
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormSelect v-model="form.rental_cycle" label="Siklus Sewa" :options="[
+                            {value: 'daily', label: 'Harian'},
+                            {value: 'weekly', label: 'Mingguan'},
+                            {value: 'monthly', label: 'Bulanan'},
+                            {value: 'quarterly', label: '3 Bulanan'},
+                            {value: 'semiannual', label: '6 Bulanan'},
+                            {value: 'annual', label: 'Tahunan'},
+                        ]" :error="form.errors.rental_cycle" />
+                        <FormInput v-model="form.rental_duration" label="Durasi Sewa" :error="form.errors.rental_duration" type="number" />
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormInput v-model="form.deposit_amount" label="Deposit" :error="form.errors.deposit_amount" type="number" />
+                        <FormInput v-model="form.administration_fee" label="Biaya Administrasi" :error="form.errors.administration_fee" type="number" />
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormInput v-model="form.due_day" label="Tanggal Jatuh Tempo (1-31)" :error="form.errors.due_day" type="number" min="1" max="31" />
+                        <FormSelect v-model="form.late_fee_type" label="Tipe Denda" :options="[{value: 'percentage', label: 'Persentase'}, {value: 'fixed', label: 'Nominal Tetap'}]" :error="form.errors.late_fee_type" />
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormInput v-model="form.late_fee_amount" label="Jumlah Denda" :error="form.errors.late_fee_amount" type="number" />
+                        <FormSelect v-model="form.status" label="Status" :options="[
+                            {value: 'draft', label: 'Draft'},
+                            {value: 'active', label: 'Aktif'},
+                            {value: 'completed', label: 'Selesai'},
+                            {value: 'cancelled', label: 'Dibatalkan'},
+                        ]" :error="form.errors.status" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Catatan</label>
+                        <textarea v-model="form.notes" rows="3" class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 border-gray-300 text-gray-900 placeholder-gray-400"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end space-x-3">
+                        <Link :href="route('rental-contracts.index')" class="btn-secondary">Batal</Link>
+                        <button type="submit" class="btn-primary inline-flex items-center space-x-1" :disabled="form.processing">
+                            <Save class="h-4 w-4" />
+                            <span>Simpan</span>
+                        </button>
+                    </div>
+                </form>
+            </Card>
+        </div>
+    </DashboardLayout>
+</template>

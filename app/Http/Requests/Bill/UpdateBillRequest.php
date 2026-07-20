@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Requests\Bill;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateBillRequest extends FormRequest
+{
+    public function authorize(): bool { return true; }
+
+    public function rules(): array
+    {
+        return [
+            'tenant_id' => 'required|exists:tenants,id',
+            'rental_contract_id' => 'required|exists:rental_contracts,id',
+            'property_id' => 'required|exists:properties,id',
+            'room_id' => 'required|exists:rooms,id',
+            'billing_period_start' => 'required|date',
+            'billing_period_end' => 'required|date|after_or_equal:billing_period_start',
+            'bill_date' => 'required|date',
+            'due_date' => 'required|date|after_or_equal:bill_date',
+            'subtotal' => 'required|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+            'late_fee' => 'nullable|numeric|min:0',
+            'paid_amount' => 'nullable|numeric|min:0',
+            'status' => ['required', Rule::in(['draft','unpaid','partial','paid','overdue','cancelled'])],
+            'notes' => 'nullable|string|max:1000',
+        ];
+    }
+}
