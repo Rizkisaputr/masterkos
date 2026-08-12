@@ -5,6 +5,7 @@ import { useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
 
 const props = defineProps({ payment: Object, bills: Array, tenants: Array, paymentMethods: Array });
@@ -52,7 +53,7 @@ function submit() {
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.amount" label="Jumlah" :error="form.errors.amount" type="number" required />
+                        <CurrencyInput v-model="form.amount" label="Jumlah" :error="form.errors.amount" required />
                         <FormInput v-model="form.reference_number" label="No. Referensi" :error="form.errors.reference_number" />
                     </div>
 

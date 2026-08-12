@@ -6,6 +6,7 @@ import { ref, computed } from 'vue';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
 
 const props = defineProps({ roomType: Object, facilities: Object });
@@ -62,17 +63,17 @@ function submit() { form.put(route('room-types.update', props.roomType.id)); }
                     <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
                         <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Harga Sewa</h3>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <FormInput v-model="form.daily_price" label="Harian" type="number" step="0.01" min="0" />
-                            <FormInput v-model="form.weekly_price" label="Mingguan" type="number" step="0.01" min="0" />
-                            <FormInput v-model="form.monthly_price" label="Bulanan" type="number" step="0.01" min="0" />
-                            <FormInput v-model="form.quarterly_price" label="3 Bulanan" type="number" step="0.01" min="0" />
-                            <FormInput v-model="form.semiannual_price" label="6 Bulanan" type="number" step="0.01" min="0" />
-                            <FormInput v-model="form.annual_price" label="Tahunan" type="number" step="0.01" min="0" />
+                            <CurrencyInput v-model="form.daily_price" label="Harian" :error="form.errors.daily_price" />
+                            <CurrencyInput v-model="form.weekly_price" label="Mingguan" :error="form.errors.weekly_price" />
+                            <CurrencyInput v-model="form.monthly_price" label="Bulanan" :error="form.errors.monthly_price" />
+                            <CurrencyInput v-model="form.quarterly_price" label="3 Bulanan" :error="form.errors.quarterly_price" />
+                            <CurrencyInput v-model="form.semiannual_price" label="6 Bulanan" :error="form.errors.semiannual_price" />
+                            <CurrencyInput v-model="form.annual_price" label="Tahunan" :error="form.errors.annual_price" />
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.default_deposit" label="Deposit Default" type="number" step="0.01" min="0" />
-                        <FormInput v-model="form.administration_fee" label="Biaya Admin" type="number" step="0.01" min="0" />
+                        <CurrencyInput v-model="form.default_deposit" label="Deposit Default" :error="form.errors.default_deposit" />
+                        <CurrencyInput v-model="form.administration_fee" label="Biaya Admin" :error="form.errors.administration_fee" />
                     </div>
                     <FormSelect v-model="form.is_active" label="Status" :options="[{value: true, label: 'Aktif'}, {value: false, label: 'Nonaktif'}]" />
                     <div class="border-t border-gray-200 dark:border-gray-700 pt-4">

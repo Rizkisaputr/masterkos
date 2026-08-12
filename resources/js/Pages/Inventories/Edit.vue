@@ -6,6 +6,7 @@ import { ref, computed } from 'vue';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
 
 const props = defineProps({ inventory: Object, properties: Array });
@@ -55,7 +56,7 @@ function submit() { form.put(route('inventories.update', props.inventory.id)); }
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <FormInput v-model="form.purchase_date" label="Tanggal Pembelian" type="date" :error="form.errors.purchase_date" />
-                        <FormInput v-model="form.purchase_price" label="Harga Beli" type="number" step="0.01" min="0" :error="form.errors.purchase_price" />
+                        <CurrencyInput v-model="form.purchase_price" label="Harga Beli" :error="form.errors.purchase_price" />
                         <FormInput v-model="form.warranty_expired_at" label="Garansi Berakhir" type="date" :error="form.errors.warranty_expired_at" />
                     </div>
                     <div>

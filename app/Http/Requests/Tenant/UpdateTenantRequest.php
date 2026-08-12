@@ -13,7 +13,7 @@ class UpdateTenantRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => 'nullable|exists:users,id',
+            'user_id' => ['nullable', 'exists:users,id', Rule::unique('tenants', 'user_id')->ignore($this->route('id'))],
             'name' => 'required|string|max:255',
             'identity_number' => ['nullable', 'string', 'max:50', Rule::unique('tenants', 'identity_number')->ignore($this->route('id'))],
             'identity_card_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
@@ -32,6 +32,14 @@ class UpdateTenantRequest extends FormRequest
             'vehicle_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'status' => [new Enum(TenantStatus::class)],
             'notes' => 'nullable|string',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'user_id.unique' => 'Akun pengguna sudah terhubung dengan penghuni lain.',
+            'identity_number.unique' => 'Nomor identitas sudah terdaftar.',
         ];
     }
 }

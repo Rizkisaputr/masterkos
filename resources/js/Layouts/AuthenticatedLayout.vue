@@ -10,7 +10,6 @@ const page = usePage();
 const sidebarOpen = ref(false);
 
 const user = computed(() => page.props.auth.user);
-const flash = computed(() => page.props.flash || {});
 
 function closeSidebar() {
     sidebarOpen.value = false;

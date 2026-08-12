@@ -7,6 +7,7 @@ import { ImagePlus, X } from '@lucide/vue';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
 
 const props = defineProps({ room: Object, properties: Object, buildings: Object, floors: Object, roomTypes: Object });
@@ -84,10 +85,10 @@ function submit() { form.put(route('rooms.update', props.room.id)); }
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <FormInput v-model="form.size" label="Luas (m²)" type="number" step="0.01" min="0" />
                         <FormInput v-model="form.capacity" label="Kapasitas" type="number" min="1" />
-                        <FormInput v-model="form.current_price" label="Harga Sewa" type="number" step="0.01" min="0" />
+                        <CurrencyInput v-model="form.current_price" label="Harga Sewa" :error="form.errors.current_price" />
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <FormInput v-model="form.deposit_amount" label="Deposit" type="number" step="0.01" min="0" />
+                        <CurrencyInput v-model="form.deposit_amount" label="Deposit" :error="form.errors.deposit_amount" />
                         <FormSelect v-model="form.status" label="Status" :options="statusOptions" />
                         <FormSelect v-model="form.condition" label="Kondisi" :options="conditionOptions" />
                     </div>

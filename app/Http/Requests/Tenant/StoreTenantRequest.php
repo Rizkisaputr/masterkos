@@ -4,6 +4,7 @@ namespace App\Http\Requests\Tenant;
 
 use App\Enums\TenantStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class StoreTenantRequest extends FormRequest
@@ -12,7 +13,7 @@ class StoreTenantRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => 'nullable|exists:users,id',
+            'user_id' => ['nullable', 'exists:users,id', Rule::unique('tenants', 'user_id')],
             'name' => 'required|string|max:255',
             'identity_number' => 'nullable|string|max:50|unique:tenants,identity_number',
             'identity_card_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
@@ -31,6 +32,14 @@ class StoreTenantRequest extends FormRequest
             'vehicle_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'status' => [new Enum(TenantStatus::class)],
             'notes' => 'nullable|string',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'user_id.unique' => 'Akun pengguna sudah terhubung dengan penghuni lain.',
+            'identity_number.unique' => 'Nomor identitas sudah terdaftar.',
         ];
     }
 }

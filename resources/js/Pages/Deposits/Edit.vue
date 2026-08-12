@@ -5,6 +5,7 @@ import { useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
 
 const props = defineProps({ deposit: Object, tenants: Array, contracts: Array, rooms: Array, paymentMethods: Array });
@@ -51,7 +52,7 @@ function submit() {
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormSelect v-model="form.room_id" label="Kamar" :options="(rooms || []).map(r => ({value: r.id, label: r.name || r.code}))" :error="form.errors.room_id" required />
-                        <FormInput v-model="form.amount" label="Jumlah Deposit" :error="form.errors.amount" type="number" required />
+                        <CurrencyInput v-model="form.amount" label="Jumlah Deposit" :error="form.errors.amount" required />
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -71,8 +72,8 @@ function submit() {
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.deduction_amount" label="Jumlah Potongan" :error="form.errors.deduction_amount" type="number" />
-                        <FormInput v-model="form.refund_amount" label="Jumlah Pengembalian" :error="form.errors.refund_amount" type="number" />
+                        <CurrencyInput v-model="form.deduction_amount" label="Jumlah Potongan" :error="form.errors.deduction_amount" />
+                        <CurrencyInput v-model="form.refund_amount" label="Jumlah Pengembalian" :error="form.errors.refund_amount" />
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

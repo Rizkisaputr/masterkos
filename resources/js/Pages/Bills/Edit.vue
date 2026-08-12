@@ -5,6 +5,7 @@ import { useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
 
 const props = defineProps({ bill: Object, tenants: Array, contracts: Array, properties: Array, rooms: Array });
@@ -66,13 +67,13 @@ function submit() {
                         <FormInput v-model="form.due_date" label="Jatuh Tempo" :error="form.errors.due_date" type="date" required />
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.subtotal" label="Subtotal" :error="form.errors.subtotal" type="number" required />
-                        <FormInput v-model="form.discount" label="Diskon" :error="form.errors.discount" type="number" />
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <CurrencyInput v-model="form.subtotal" label="Subtotal" :error="form.errors.subtotal" required />
+                        <CurrencyInput v-model="form.discount" label="Diskon" :error="form.errors.discount" />
+                        <CurrencyInput v-model="form.late_fee" label="Denda" :error="form.errors.late_fee" />
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.late_fee" label="Denda" :error="form.errors.late_fee" type="number" />
                         <FormSelect v-model="form.status" label="Status" :options="[
                             {value: 'draft', label: 'Draft'},
                             {value: 'unpaid', label: 'Belum Bayar'},

@@ -14,7 +14,7 @@ watch(flash, (val) => {
     if (val.error) addToast('error', val.error);
     if (val.warning) addToast('warning', val.warning);
     if (val.info) addToast('info', val.info);
-}, { deep: true });
+}, { deep: true, immediate: true });
 
 function addToast(type, message) {
     const id = ++toastId;

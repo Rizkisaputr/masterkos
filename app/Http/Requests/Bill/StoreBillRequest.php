@@ -17,7 +17,12 @@ class StoreBillRequest extends FormRequest
             'property_id' => 'required|exists:properties,id',
             'room_id' => 'required|exists:rooms,id',
             'billing_period_start' => 'required|date',
-            'billing_period_end' => 'required|date|after_or_equal:billing_period_start',
+            'billing_period_end' => [
+                'required', 'date', 'after_or_equal:billing_period_start',
+                Rule::unique('bills', 'billing_period_end')
+                    ->where('rental_contract_id', $this->input('rental_contract_id'))
+                    ->where('billing_period_start', $this->input('billing_period_start')),
+            ],
             'bill_date' => 'required|date',
             'due_date' => 'required|date|after_or_equal:bill_date',
             'subtotal' => 'required|numeric|min:0',
@@ -29,5 +34,8 @@ class StoreBillRequest extends FormRequest
         ];
     }
 
-
+    public function messages(): array
+    {
+        return ['billing_period_end.unique' => 'Tagihan untuk kontrak dan periode tersebut sudah tersedia.'];
+    }
 }

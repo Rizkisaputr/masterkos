@@ -5,6 +5,7 @@ import { useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
 
 const props = defineProps({ properties: Array, rooms: Array, tenants: Array, staff: Array });
@@ -72,7 +73,7 @@ function submit() {
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormInput v-model="form.scheduled_at" label="Jadwal" :error="form.errors.scheduled_at" type="datetime-local" />
-                        <FormInput v-model="form.estimated_cost" label="Estimasi Biaya" :error="form.errors.estimated_cost" type="number" />
+                        <CurrencyInput v-model="form.estimated_cost" label="Estimasi Biaya" :error="form.errors.estimated_cost" />
                     </div>
 
                     <div class="flex items-center justify-end space-x-3">

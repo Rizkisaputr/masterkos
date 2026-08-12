@@ -5,6 +5,7 @@ namespace App\Http\Requests\Room;
 use App\Enums\RoomCondition;
 use App\Enums\RoomStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class StoreRoomRequest extends FormRequest
@@ -18,11 +19,19 @@ class StoreRoomRequest extends FormRequest
     {
         return [
             'property_id' => 'required|exists:properties,id',
-            'building_id' => 'nullable|exists:buildings,id',
-            'floor_id' => 'nullable|exists:floors,id',
-            'room_type_id' => 'nullable|exists:room_types,id',
-            'code' => 'required|string|max:20|unique:rooms,code',
-            'room_number' => 'nullable|string|max:20',
+            'building_id' => 'required|exists:buildings,id',
+            'floor_id' => 'required|exists:floors,id',
+            'room_type_id' => 'required|exists:room_types,id',
+            'code' => [
+                'required', 'string', 'max:20',
+                Rule::unique('rooms', 'code')->where('property_id', $this->input('property_id')),
+            ],
+            'room_number' => [
+                'required', 'string', 'max:20',
+                Rule::unique('rooms', 'room_number')
+                    ->where('building_id', $this->input('building_id'))
+                    ->where('floor_id', $this->input('floor_id')),
+            ],
             'name' => 'nullable|string|max:255',
             'size' => 'nullable|numeric|min:0|max:9999.99',
             'capacity' => 'nullable|integer|min:1|max:50',
@@ -34,6 +43,14 @@ class StoreRoomRequest extends FormRequest
             'is_active' => 'boolean',
             'images' => 'nullable|array',
             'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:2048',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'code.unique' => 'Kode kamar sudah digunakan pada lokasi tersebut.',
+            'room_number.unique' => 'Nomor kamar sudah digunakan pada bangunan dan lantai tersebut.',
         ];
     }
 }

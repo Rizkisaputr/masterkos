@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Floor;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreFloorRequest extends FormRequest
 {
@@ -15,10 +16,18 @@ class StoreFloorRequest extends FormRequest
     {
         return [
             'building_id' => 'required|exists:buildings,id',
-            'floor_number' => 'required|integer|min:-5|max:200',
+            'floor_number' => [
+                'required', 'integer', 'min:-5', 'max:200',
+                Rule::unique('floors', 'floor_number')->where('building_id', $this->input('building_id')),
+            ],
             'name' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['floor_number.unique' => 'Nomor lantai sudah digunakan pada bangunan tersebut.'];
     }
 }
