@@ -29,8 +29,8 @@ class Deposit extends Model
     ];
 
     protected $casts = [
-        'received_date' => 'date',
-        'refund_date' => 'date',
+        'received_date' => 'date:Y-m-d',
+        'refund_date' => 'date:Y-m-d',
         'amount' => 'decimal:2',
         'deduction_amount' => 'decimal:2',
         'refund_amount' => 'decimal:2',

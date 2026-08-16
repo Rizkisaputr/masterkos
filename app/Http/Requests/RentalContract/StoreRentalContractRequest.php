@@ -7,6 +7,7 @@ use App\Enums\LateFeeType;
 use App\Enums\RentalCycle;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Rule;
 
 class StoreRentalContractRequest extends FormRequest
 {
@@ -16,7 +17,10 @@ class StoreRentalContractRequest extends FormRequest
         return [
             'tenant_id' => 'required|exists:tenants,id',
             'property_id' => 'required|exists:properties,id',
-            'room_id' => 'required|exists:rooms,id',
+            'room_id' => [
+                'required',
+                Rule::exists('rooms', 'id')->where('property_id', $this->input('property_id')),
+            ],
             'reservation_id' => 'nullable|exists:reservations,id',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',

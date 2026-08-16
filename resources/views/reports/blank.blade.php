@@ -51,5 +51,28 @@
         </tbody>
     </table>
     @endif
+
+    @if(isset($financialRows))
+    <table>
+        <thead>
+            <tr>
+                <th>Periode</th>
+                <th>Pemasukan</th>
+                <th>Pengeluaran</th>
+                <th>Bersih</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($financialRows as $row)
+            <tr>
+                <td>{{ $row[0] }}</td>
+                <td>Rp {{ number_format($row[1], 0, ',', '.') }}</td>
+                <td>Rp {{ number_format($row[2], 0, ',', '.') }}</td>
+                <td>Rp {{ number_format($row[3], 0, ',', '.') }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @endif
 </body>
 </html>

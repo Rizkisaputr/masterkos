@@ -11,6 +11,8 @@ use App\Services\RoomService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Redirect;
+use App\Models\RentalContract;
+use App\Enums\ContractStatus;
 
 class CheckOutController extends Controller
 {
@@ -33,16 +35,22 @@ class CheckOutController extends Controller
 
     public function create()
     {
-        $tenants = $this->tenantService->getActiveList();
+        $contracts = RentalContract::query()
+            ->whereIn('status', [ContractStatus::Active, ContractStatus::Expiring])
+            ->whereHas('checkIn')
+            ->whereDoesntHave('checkOut')
+            ->with(['tenant:id,name', 'room:id,code,name'])
+            ->orderBy('contract_number')
+            ->get(['id', 'contract_number', 'tenant_id', 'room_id']);
 
-        return Inertia::render('CheckOuts/Create', ['tenants' => $tenants]);
+        return Inertia::render('CheckOuts/Create', ['contracts' => $contracts]);
     }
 
     public function store(StoreCheckOutRequest $request)
     {
-        $this->checkOutService->create($request->validated());
+        $this->checkOutService->create([...$request->validated(), 'handled_by' => $request->user()->id]);
 
-        return Redirect::to(route('check-outs.index'))->with('success', 'Check-out berhasil dicatat.');
+        return Redirect::to(route('check-outs.index'))->with('success', 'Data berhasil ditambahkan.');
     }
 
     public function show(int $id)
@@ -67,13 +75,13 @@ class CheckOutController extends Controller
     {
         $this->checkOutService->update($id, $request->validated());
 
-        return Redirect::to(route('check-outs.index'))->with('success', 'Check-out berhasil diperbarui.');
+        return Redirect::to(route('check-outs.index'))->with('success', 'Data berhasil diperbarui.');
     }
 
     public function destroy(int $id)
     {
         $this->checkOutService->delete($id);
 
-        return Redirect::back()->with('success', 'Check-out berhasil dihapus.');
+        return Redirect::back()->with('success', 'Data berhasil dihapus.');
     }
 }

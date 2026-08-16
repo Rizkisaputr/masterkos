@@ -3,6 +3,10 @@
 namespace App\Services;
 
 use App\Models\Reservation;
+use App\Models\Room;
+use App\Enums\RoomStatus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ReservationService
 {
@@ -32,9 +36,20 @@ class ReservationService
 
     public function create(array $data): Reservation
     {
-        $data['reservation_number'] = $data['reservation_number'] ?? 'RES-' . strtoupper(\Illuminate\Support\Str::random(8));
-        $data['status'] = $data['status'] ?? 'waiting_payment';
-        return Reservation::create($data);
+        return DB::transaction(function () use ($data) {
+            $room = Room::query()->lockForUpdate()->findOrFail($data['room_id']);
+
+            if ($room->status !== RoomStatus::Available || $room->property_id !== (int) $data['property_id']) {
+                throw ValidationException::withMessages(['room_id' => 'Kamar tidak lagi tersedia.']);
+            }
+
+            $data['reservation_number'] = $data['reservation_number'] ?? 'RES-' . strtoupper(\Illuminate\Support\Str::random(8));
+            $data['status'] = $data['status'] ?? 'waiting_payment';
+            $reservation = Reservation::create($data);
+            $room->update(['status' => RoomStatus::Reserved]);
+
+            return $reservation;
+        });
     }
 
     public function update(int $id, array $data): Reservation

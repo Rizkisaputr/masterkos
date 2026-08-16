@@ -20,7 +20,6 @@ class StoreTenantDocumentRequest extends FormRequest
             'document_type' => ['required', new Enum(DocumentType::class)],
             'document_number' => 'nullable|string|max:100',
             'file' => 'required|file|max:10240',
-            'expired_at' => 'nullable|date',
             'notes' => 'nullable|string',
         ];
     }

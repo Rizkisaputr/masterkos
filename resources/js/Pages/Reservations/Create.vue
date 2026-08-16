@@ -7,10 +7,17 @@ import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 
-const props = defineProps({ properties: Object });
+const props = defineProps({ properties: Object, prospectiveTenants: Array, rooms: Array });
 const form = useForm({ property_id: '', prospective_tenant_id: '', room_id: '', planned_check_in_date: '', planned_check_out_date: '', rental_cycle: 'monthly', rental_duration: 1, rental_price: '', down_payment: '', deposit_amount: '', payment_deadline: '', status: 'waiting_payment', notes: '' });
 const propertyOptions = computed(() => Object.entries(props.properties || {}).map(([id, name]) => ({ value: Number(id), label: name })));
+const prospectiveTenantOptions = computed(() => (props.prospectiveTenants || [])
+    .filter(tenant => !form.property_id || tenant.property_id === Number(form.property_id))
+    .map(tenant => ({ value: tenant.id, label: tenant.name })));
+const roomOptions = computed(() => (props.rooms || [])
+    .filter(room => !form.property_id || room.property_id === Number(form.property_id))
+    .map(room => ({ value: room.id, label: room.name ? `${room.code} - ${room.name}` : room.code })));
 const cycleOptions = [{value:'daily',label:'Harian'},{value:'weekly',label:'Mingguan'},{value:'monthly',label:'Bulanan'},{value:'quarterly',label:'3 Bulanan'},{value:'semiannual',label:'6 Bulanan'},{value:'annual',label:'Tahunan'}];
 const statusOptions = [{value:'waiting_payment',label:'Menunggu Pembayaran'},{value:'paid',label:'Dibayar'},{value:'confirmed',label:'Dikonfirmasi'},{value:'checked_in',label:'Check-in'},{value:'expired',label:'Kadaluarsa'},{value:'cancelled',label:'Batal'}];
 function submit() { form.post(route('reservations.store')); }
@@ -27,17 +34,21 @@ function submit() { form.post(route('reservations.store')); }
                 <form @submit.prevent="submit" class="space-y-6">
                     <FormSelect v-model="form.property_id" label="Properti" :options="propertyOptions" :error="form.errors.property_id" required />
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.planned_check_in_date" label="Rencana Check-in" type="date" />
-                        <FormInput v-model="form.planned_check_out_date" label="Rencana Check-out" type="date" />
+                        <FormSelect v-model="form.prospective_tenant_id" label="Calon Penghuni" :options="prospectiveTenantOptions" :error="form.errors.prospective_tenant_id" required />
+                        <FormSelect v-model="form.room_id" label="Kamar" :options="roomOptions" :error="form.errors.room_id" required />
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormInput v-model="form.planned_check_in_date" label="Rencana Check-in" type="date" :error="form.errors.planned_check_in_date" required />
+                        <FormInput v-model="form.planned_check_out_date" label="Rencana Check-out" type="date" :error="form.errors.planned_check_out_date" />
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <FormSelect v-model="form.rental_cycle" label="Siklus Sewa" :options="cycleOptions" />
                         <FormInput v-model="form.rental_duration" label="Durasi" type="number" min="1" />
-                        <FormInput v-model="form.rental_price" label="Harga Sewa" type="number" step="0.01" min="0" />
+                        <CurrencyInput v-model="form.rental_price" label="Harga Sewa" :error="form.errors.rental_price" required />
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.down_payment" label="Uang Muka" type="number" step="0.01" min="0" />
-                        <FormInput v-model="form.deposit_amount" label="Deposit" type="number" step="0.01" min="0" />
+                        <CurrencyInput v-model="form.down_payment" label="Uang Muka" :error="form.errors.down_payment" />
+                        <CurrencyInput v-model="form.deposit_amount" label="Deposit" :error="form.errors.deposit_amount" />
                     </div>
                     <FormInput v-model="form.payment_deadline" label="Batas Pembayaran" type="date" />
                     <FormSelect v-model="form.status" label="Status" :options="statusOptions" />

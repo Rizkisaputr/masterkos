@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Enums\ContractExtensionStatus;
 
 class ContractExtension extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'rental_contract_id',
@@ -18,14 +20,17 @@ class ContractExtension extends Model
         'extension_duration',
         'notes',
         'created_by',
+        'status',
+        'updated_by',
     ];
 
     protected $casts = [
-        'previous_end_date' => 'date',
-        'new_end_date' => 'date',
+        'previous_end_date' => 'date:Y-m-d',
+        'new_end_date' => 'date:Y-m-d',
         'previous_price' => 'decimal:2',
         'new_price' => 'decimal:2',
         'extension_duration' => 'integer',
+        'status' => ContractExtensionStatus::class,
     ];
 
     public function rentalContract()
@@ -36,5 +41,10 @@ class ContractExtension extends Model
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

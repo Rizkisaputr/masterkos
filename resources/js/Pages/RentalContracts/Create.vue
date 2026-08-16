@@ -6,10 +6,13 @@ import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
+import { computed, watch } from 'vue';
 
 const props = defineProps({
-    tenants: Array,
-    properties: Array,
+    tenants: Object,
+    properties: Object,
+    rooms: Array,
 });
 
 const form = useForm({
@@ -28,6 +31,17 @@ const form = useForm({
     late_fee_amount: '',
     status: 'draft',
     notes: '',
+});
+
+const tenantOptions = computed(() => Object.entries(props.tenants || {}).map(([id, name]) => ({ value: Number(id), label: name })));
+const propertyOptions = computed(() => Object.entries(props.properties || {}).map(([id, name]) => ({ value: Number(id), label: name })));
+const roomOptions = computed(() => (props.rooms || [])
+    .filter(room => !form.property_id || room.property_id === Number(form.property_id))
+    .map(room => ({ value: room.id, label: room.name ? `${room.code} - ${room.name}` : room.code })));
+
+watch(() => form.room_id, roomId => {
+    const room = (props.rooms || []).find(item => item.id === Number(roomId));
+    if (room && !form.rental_price) form.rental_price = Number(room.current_price);
 });
 
 function submit() {
@@ -52,13 +66,13 @@ function submit() {
             <Card>
                 <form @submit.prevent="submit" class="space-y-6">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormSelect v-model="form.tenant_id" label="Penghuni" :options="props.tenants.map(t => ({value: t.id, label: t.name}))" :error="form.errors.tenant_id" required />
-                        <FormSelect v-model="form.property_id" label="Properti" :options="props.properties.map(p => ({value: p.id, label: p.name}))" :error="form.errors.property_id" required />
+                        <FormSelect v-model="form.tenant_id" label="Penghuni" :options="tenantOptions" :error="form.errors.tenant_id" required />
+                        <FormSelect v-model="form.property_id" label="Properti" :options="propertyOptions" :error="form.errors.property_id" required />
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.room_id" label="ID Kamar" :error="form.errors.room_id" type="number" />
-                        <FormInput v-model="form.rental_price" label="Harga Sewa" :error="form.errors.rental_price" type="number" />
+                        <FormSelect v-model="form.room_id" label="Kamar" :options="roomOptions" :error="form.errors.room_id" required />
+                        <CurrencyInput v-model="form.rental_price" label="Harga Sewa" :error="form.errors.rental_price" required />
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -79,8 +93,8 @@ function submit() {
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.deposit_amount" label="Deposit" :error="form.errors.deposit_amount" type="number" />
-                        <FormInput v-model="form.administration_fee" label="Biaya Administrasi" :error="form.errors.administration_fee" type="number" />
+                        <CurrencyInput v-model="form.deposit_amount" label="Deposit" :error="form.errors.deposit_amount" />
+                        <CurrencyInput v-model="form.administration_fee" label="Biaya Administrasi" :error="form.errors.administration_fee" />
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -89,7 +103,7 @@ function submit() {
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.late_fee_amount" label="Jumlah Denda" :error="form.errors.late_fee_amount" type="number" />
+                        <CurrencyInput v-model="form.late_fee_amount" label="Jumlah Denda" :error="form.errors.late_fee_amount" />
                         <FormSelect v-model="form.status" label="Status" :options="[
                             {value: 'draft', label: 'Draft'},
                             {value: 'active', label: 'Aktif'},

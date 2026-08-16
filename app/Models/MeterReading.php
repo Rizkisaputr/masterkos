@@ -34,7 +34,7 @@ class MeterReading extends Model
         'usage' => 'decimal:2',
         'rate' => 'decimal:2',
         'total_cost' => 'decimal:2',
-        'reading_date' => 'date',
+        'reading_date' => 'date:Y-m-d',
         'reading_type' => ReadingType::class,
     ];
 

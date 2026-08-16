@@ -25,6 +25,7 @@ use App\Models\RoomTransfer;
 use App\Models\RoomType;
 use App\Models\Tenant;
 use App\Models\TenantDocument;
+use App\Models\Setting;
 use App\Observers\BaseModelObserver;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -48,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
             ProspectiveTenant::class, RentalContract::class, Reservation::class,
             Room::class, RoomTransfer::class, RoomType::class, Tenant::class,
             TenantDocument::class,
+            Setting::class,
         ];
 
         foreach ($models as $model) {

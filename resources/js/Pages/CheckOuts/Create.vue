@@ -6,15 +6,15 @@ import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
+import { computed } from 'vue';
 
 const props = defineProps({
-    tenants: Array,
+    contracts: Array,
 });
 
 const form = useForm({
-    tenant_id: '',
     rental_contract_id: '',
-    room_id: '',
     check_out_at: '',
     room_condition: '',
     final_electricity_meter: '',
@@ -25,8 +25,12 @@ const form = useForm({
     deposit_deduction: '',
     deposit_refund: '',
     inspection_notes: '',
-    handled_by: '',
 });
+
+const contractOptions = computed(() => (props.contracts || []).map(contract => ({
+    value: contract.id,
+    label: `${contract.contract_number} - ${contract.tenant?.name || '-'} - ${contract.room?.code || '-'}`,
+})));
 
 function submit() {
     form.post(route('check-outs.store'));
@@ -49,15 +53,9 @@ function submit() {
 
             <Card>
                 <form @submit.prevent="submit" class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormSelect v-model="form.tenant_id" label="Penghuni" :options="props.tenants.map(t => ({value: t.id, label: t.name}))" :error="form.errors.tenant_id" required />
-                        <FormInput v-model="form.rental_contract_id" label="ID Kontrak Sewa" :error="form.errors.rental_contract_id" type="number" />
-                    </div>
+                    <FormSelect v-model="form.rental_contract_id" label="Kontrak Sewa" :options="contractOptions" :error="form.errors.rental_contract_id" required />
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.room_id" label="ID Kamar" :error="form.errors.room_id" type="number" />
-                        <FormInput v-model="form.check_out_at" label="Waktu Check-out" :error="form.errors.check_out_at" type="datetime-local" />
-                    </div>
+                    <FormInput v-model="form.check_out_at" label="Waktu Check-out" :error="form.errors.check_out_at" type="datetime-local" required />
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Kondisi Kamar</label>
@@ -70,25 +68,23 @@ function submit() {
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.damage_cost" label="Biaya Kerusakan" :error="form.errors.damage_cost" type="number" />
-                        <FormInput v-model="form.unpaid_bill_amount" label="Tagihan Belum Dibayar" :error="form.errors.unpaid_bill_amount" type="number" />
+                        <CurrencyInput v-model="form.damage_cost" label="Biaya Kerusakan" :error="form.errors.damage_cost" />
+                        <CurrencyInput v-model="form.unpaid_bill_amount" label="Tagihan Belum Dibayar" :error="form.errors.unpaid_bill_amount" />
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.deposit_amount" label="Jumlah Deposit" :error="form.errors.deposit_amount" type="number" />
-                        <FormInput v-model="form.deposit_deduction" label="Potongan Deposit" :error="form.errors.deposit_deduction" type="number" />
+                        <CurrencyInput v-model="form.deposit_amount" label="Jumlah Deposit" :error="form.errors.deposit_amount" />
+                        <CurrencyInput v-model="form.deposit_deduction" label="Potongan Deposit" :error="form.errors.deposit_deduction" />
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.deposit_refund" label="Refund Deposit" :error="form.errors.deposit_refund" type="number" />
+                        <CurrencyInput v-model="form.deposit_refund" label="Refund Deposit" :error="form.errors.deposit_refund" />
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Catatan Inspeksi</label>
                         <textarea v-model="form.inspection_notes" rows="3" class="block w-full rounded-lg border px-3 py-2 text-sm shadow-sm transition-colors focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 border-gray-300 text-gray-900 placeholder-gray-400"></textarea>
                     </div>
-
-                    <FormInput v-model="form.handled_by" label="ID Penanggung Jawab" :error="form.errors.handled_by" type="number" />
 
                     <div class="flex items-center justify-end space-x-3">
                         <Link :href="route('check-outs.index')" class="btn-secondary">Batal</Link>

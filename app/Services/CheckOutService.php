@@ -5,6 +5,11 @@ namespace App\Services;
 use App\Models\CheckOut;
 use App\Models\Room;
 use App\Enums\RoomStatus;
+use App\Enums\ContractStatus;
+use App\Enums\TenantStatus;
+use App\Models\RentalContract;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CheckOutService
 {
@@ -24,9 +29,26 @@ class CheckOutService
 
     public function create(array $data): CheckOut
     {
-        $checkOut = CheckOut::create($data);
-        Room::where('id', $data['room_id'])->update(['status' => RoomStatus::Available]);
-        return $checkOut;
+        return DB::transaction(function () use ($data) {
+            $contract = RentalContract::query()->lockForUpdate()->findOrFail($data['rental_contract_id']);
+
+            if (!in_array($contract->status, [ContractStatus::Active, ContractStatus::Expiring], true)
+                || !$contract->checkIn()->exists()
+                || $contract->checkOut()->exists()) {
+                throw ValidationException::withMessages(['rental_contract_id' => 'Kontrak tidak dapat diproses untuk check-out.']);
+            }
+
+            $checkOut = CheckOut::create([
+                ...$data,
+                'tenant_id' => $contract->tenant_id,
+                'room_id' => $contract->room_id,
+            ]);
+            $contract->update(['status' => ContractStatus::Completed]);
+            $contract->room()->update(['status' => RoomStatus::Available]);
+            $contract->tenant()->update(['status' => TenantStatus::CheckedOut]);
+
+            return $checkOut;
+        });
     }
 
     public function update(int $id, array $data): CheckOut

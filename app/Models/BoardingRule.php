@@ -21,7 +21,7 @@ class BoardingRule extends Model
     ];
 
     protected $casts = [
-        'effective_date' => 'date',
+        'effective_date' => 'date:Y-m-d',
         'is_active' => 'boolean',
     ];
 

@@ -11,6 +11,8 @@ use App\Services\RoomService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Redirect;
+use App\Models\RentalContract;
+use App\Enums\ContractStatus;
 
 class CheckInController extends Controller
 {
@@ -33,16 +35,21 @@ class CheckInController extends Controller
 
     public function create()
     {
-        $tenants = $this->tenantService->getActiveList();
+        $contracts = RentalContract::query()
+            ->where('status', ContractStatus::Active)
+            ->whereDoesntHave('checkIn')
+            ->with(['tenant:id,name', 'room:id,code,name'])
+            ->orderBy('contract_number')
+            ->get(['id', 'contract_number', 'tenant_id', 'room_id']);
 
-        return Inertia::render('CheckIns/Create', ['tenants' => $tenants]);
+        return Inertia::render('CheckIns/Create', ['contracts' => $contracts]);
     }
 
     public function store(StoreCheckInRequest $request)
     {
-        $this->checkInService->create($request->validated());
+        $this->checkInService->create([...$request->validated(), 'handled_by' => $request->user()->id]);
 
-        return Redirect::to(route('check-ins.index'))->with('success', 'Check-in berhasil dicatat.');
+        return Redirect::to(route('check-ins.index'))->with('success', 'Data berhasil ditambahkan.');
     }
 
     public function show(int $id)
@@ -67,13 +74,13 @@ class CheckInController extends Controller
     {
         $this->checkInService->update($id, $request->validated());
 
-        return Redirect::to(route('check-ins.index'))->with('success', 'Check-in berhasil diperbarui.');
+        return Redirect::to(route('check-ins.index'))->with('success', 'Data berhasil diperbarui.');
     }
 
     public function destroy(int $id)
     {
         $this->checkInService->delete($id);
 
-        return Redirect::back()->with('success', 'Check-in berhasil dihapus.');
+        return Redirect::back()->with('success', 'Data berhasil dihapus.');
     }
 }

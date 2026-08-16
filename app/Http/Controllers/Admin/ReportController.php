@@ -11,6 +11,7 @@ use App\Models\Property;
 use App\Models\RentalContract;
 use App\Models\Room;
 use App\Models\Tenant;
+use App\Services\ReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -21,6 +22,10 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
+    public function __construct(private readonly ReportService $reportService)
+    {
+    }
+
     public function occupancy(Request $request): Response
     {
         $properties = Property::withCount(['rooms', 'rooms as occupied_count' => function ($q) {
@@ -43,55 +48,43 @@ class ReportController extends Controller
 
     public function financial(Request $request): Response
     {
-        $monthlyIncome = Payment::where('status', 'verified')
-            ->selectRaw("strftime('%Y', payment_date) as year, strftime('%m', payment_date) as month, SUM(amount) as total")
-            ->groupBy('year', 'month')
-            ->orderBy('year', 'desc')
-            ->orderBy('month', 'desc')
-            ->limit(12)
-            ->get();
-
-        $monthlyExpense = Expense::selectRaw("strftime('%Y', expense_date) as year, strftime('%m', expense_date) as month, SUM(amount) as total")
-            ->groupBy('year', 'month')
-            ->orderBy('year', 'desc')
-            ->orderBy('month', 'desc')
-            ->limit(12)
-            ->get();
+        $financials = $this->reportService->getMonthlyFinancials();
 
         return Inertia::render('Reports/Financial', [
-            'monthlyIncome' => $monthlyIncome,
-            'monthlyExpense' => $monthlyExpense,
+            'monthlyIncome' => $financials['income'],
+            'monthlyExpense' => $financials['expense'],
         ]);
     }
 
     public function tenants(Request $request): Response
     {
-        $tenants = Tenant::withCount(['rentalContracts', 'bills', 'payments'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
-
-        return Inertia::render('Reports/Tenants', [
-            'tenants' => $tenants,
-        ]);
+        return Inertia::render('Reports/Tenants', $this->reportService->getTenantReport());
     }
 
     public function maintenance(Request $request): Response
     {
-        $requests = MaintenanceRequest::with(['property', 'room', 'assignedTo'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
+        return Inertia::render('Reports/Maintenance', $this->reportService->getMaintenanceReport());
+    }
 
-        $stats = [
-            'total' => MaintenanceRequest::count(),
-            'completed' => MaintenanceRequest::where('status', 'completed')->count(),
-            'open' => MaintenanceRequest::whereIn('status', ['reported', 'scheduled', 'in_progress', 'waiting_material'])->count(),
-            'total_cost' => MaintenanceRequest::sum('actual_cost'),
-        ];
+    public function payments(Request $request): Response
+    {
+        return Inertia::render('Reports/Payments', $this->reportService->getPaymentReport());
+    }
 
-        return Inertia::render('Reports/Maintenance', [
-            'requests' => $requests,
-            'stats' => $stats,
+    public function profitLoss(Request $request): Response
+    {
+        $financials = $this->reportService->getMonthlyFinancials();
+
+        return Inertia::render('Reports/ProfitLoss', [
+            'rows' => $this->reportService->getFinancialExportRows(),
+            'totalIncome' => collect($financials['income'])->sum('total'),
+            'totalExpense' => collect($financials['expense'])->sum('total'),
         ]);
+    }
+
+    public function inventory(Request $request): Response
+    {
+        return Inertia::render('Reports/Inventory', $this->reportService->getInventoryReport());
     }
 
     public function exportExcel(Request $request)
@@ -111,15 +104,7 @@ class ReportController extends Controller
                 break;
             case 'financial':
                 $headings = ['Bulan', 'Pemasukan', 'Pengeluaran', 'Bersih'];
-                $income = Payment::where('status', 'verified')->selectRaw("strftime('%Y-%m', payment_date) as period, SUM(amount) as total")->groupBy('period')->pluck('total', 'period');
-                $expense = Expense::selectRaw("strftime('%Y-%m', expense_date) as period, SUM(amount) as total")->groupBy('period')->pluck('total', 'period');
-                $periods = array_unique(array_merge($income->keys()->toArray(), $expense->keys()->toArray()));
-                sort($periods);
-                foreach ($periods as $period) {
-                    $inc = (float)($income[$period] ?? 0);
-                    $exp = (float)($expense[$period] ?? 0);
-                    $data[] = [$period, $inc, $exp, $inc - $exp];
-                }
+                $data = $this->reportService->getFinancialExportRows();
                 break;
             case 'tenants':
                 $headings = ['Nama', 'Telepon', 'Status', 'Total Kontrak', 'Total Tagihan'];
@@ -154,10 +139,7 @@ class ReportController extends Controller
                 break;
             case 'financial':
                 $title = 'Laporan Keuangan';
-                $income = Payment::where('status', 'verified')->selectRaw("strftime('%Y-%m', payment_date) as period, SUM(amount) as total")->groupBy('period')->pluck('total', 'period');
-                $expense = Expense::selectRaw("strftime('%Y-%m', expense_date) as period, SUM(amount) as total")->groupBy('period')->pluck('total', 'period');
-                $data['income'] = $income;
-                $data['expense'] = $expense;
+                $data['financialRows'] = $this->reportService->getFinancialExportRows();
                 break;
             default:
                 $title = 'Laporan';

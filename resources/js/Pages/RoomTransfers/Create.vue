@@ -6,6 +6,7 @@ import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 
 const props = defineProps({ contracts: Object, rooms: Object, tenants: Object });
 
@@ -15,6 +16,8 @@ const form = useForm({
     previous_room_id: '',
     new_room_id: '',
     transfer_date: '',
+    additional_cost: '',
+    refund_amount: '',
     reason: '',
     notes: '',
 });
@@ -45,7 +48,7 @@ function submit() {
                 <form @submit.prevent="submit" class="space-y-6">
                     <FormSelect v-model="form.tenant_id" label="Penghuni" :options="Object.entries(props.tenants || {}).map(([value, label]) => ({ value, label }))" :error="form.errors.tenant_id" required />
 
-                    <FormSelect v-model="form.rental_contract_id" label="Kontrak Sewa" :options="Object.entries(props.contracts || {}).map(([value, label]) => ({ value, label }))" :error="form.errors.rental_contract_id" required />
+                    <FormSelect v-model="form.rental_contract_id" label="Kontrak Sewa" :options="props.contracts?.map(c => ({ value: c.id, label: c.contract_number + ' - ' + (c.tenant?.name || '-') })) || []" :error="form.errors.rental_contract_id" required />
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormSelect v-model="form.previous_room_id" label="Dari Kamar" :options="Object.entries(props.rooms || {}).map(([value, label]) => ({ value, label }))" :error="form.errors.previous_room_id" required />
@@ -53,6 +56,11 @@ function submit() {
                     </div>
 
                     <FormInput v-model="form.transfer_date" label="Tanggal Transfer" :error="form.errors.transfer_date" type="date" />
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <CurrencyInput v-model="form.additional_cost" label="Biaya Tambahan" :error="form.errors.additional_cost" />
+                        <CurrencyInput v-model="form.refund_amount" label="Jumlah Pengembalian" :error="form.errors.refund_amount" />
+                    </div>
 
                     <FormInput v-model="form.reason" label="Alasan" :error="form.errors.reason" />
 

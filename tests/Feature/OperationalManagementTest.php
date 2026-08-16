@@ -5,10 +5,13 @@ namespace Tests\Feature;
 use App\Models\Announcement;
 use App\Models\Inventory;
 use App\Models\MaintenanceRequest;
+use App\Models\Expense;
+use App\Models\Payment;
 use App\Models\Property;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 class OperationalManagementTest extends TestCase
 {
@@ -118,7 +121,40 @@ class OperationalManagementTest extends TestCase
 
     public function test_report_financial_page_loads(): void
     {
+        Payment::factory()->create([
+            'status' => 'verified',
+            'payment_date' => now(),
+            'amount' => 1500000,
+        ]);
+        Expense::factory()->create([
+            'expense_date' => now(),
+            'amount' => 400000,
+        ]);
+
         $response = $this->get(route('reports.financial'));
-        $response->assertOk();
+        $response->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Reports/Financial')
+                ->has('monthlyIncome', 12)
+                ->has('monthlyExpense', 12)
+                ->where('monthlyIncome.11.total', 1500000)
+                ->where('monthlyExpense.11.total', 400000));
+    }
+
+    public function test_remaining_report_pages_load(): void
+    {
+        $routes = [
+            'reports.tenants' => 'Reports/Tenants',
+            'reports.maintenance' => 'Reports/Maintenance',
+            'reports.payments' => 'Reports/Payments',
+            'reports.profit-loss' => 'Reports/ProfitLoss',
+            'reports.inventory' => 'Reports/Inventory',
+        ];
+
+        foreach ($routes as $routeName => $component) {
+            $this->get(route($routeName))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page->component($component));
+        }
     }
 }

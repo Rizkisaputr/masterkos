@@ -14,7 +14,6 @@ const form = useForm({
     document_type: '',
     document_number: '',
     file: null,
-    expired_at: '',
     notes: '',
 });
 
@@ -55,7 +54,6 @@ function submit() {
                         <p class="mt-1 text-xs text-gray-500">Maksimal ukuran file 10 MB</p>
                     </div>
 
-                    <FormInput v-model="form.expired_at" label="Tanggal Kadaluwarsa" type="date" :error="form.errors.expired_at" />
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Catatan</label>

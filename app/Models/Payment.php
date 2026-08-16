@@ -29,7 +29,7 @@ class Payment extends Model
     ];
 
     protected $casts = [
-        'payment_date' => 'date',
+        'payment_date' => 'date:Y-m-d',
         'verified_at' => 'datetime',
         'amount' => 'decimal:2',
         'status' => PaymentStatus::class,

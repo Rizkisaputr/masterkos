@@ -28,7 +28,7 @@ class ProspectiveTenant extends Model
     ];
 
     protected $casts = [
-        'planned_check_in_date' => 'date',
+        'planned_check_in_date' => 'date:Y-m-d',
         'status' => ProspectStatus::class,
     ];
 

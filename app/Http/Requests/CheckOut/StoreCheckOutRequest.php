@@ -3,6 +3,7 @@
 namespace App\Http\Requests\CheckOut;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreCheckOutRequest extends FormRequest
 {
@@ -10,9 +11,11 @@ class StoreCheckOutRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rental_contract_id' => 'required|exists:rental_contracts,id',
-            'tenant_id' => 'required|exists:tenants,id',
-            'room_id' => 'required|exists:rooms,id',
+            'rental_contract_id' => [
+                'required',
+                Rule::exists('rental_contracts', 'id')->whereIn('status', ['active', 'expiring']),
+                Rule::unique('check_outs', 'rental_contract_id'),
+            ],
             'check_out_at' => 'required|date',
             'room_condition' => 'nullable|string',
             'final_electricity_meter' => 'nullable|numeric|min:0',
@@ -23,7 +26,6 @@ class StoreCheckOutRequest extends FormRequest
             'deposit_deduction' => 'nullable|numeric|min:0',
             'deposit_refund' => 'nullable|numeric|min:0',
             'inspection_notes' => 'nullable|string',
-            'handled_by' => 'nullable|exists:users,id',
         ];
     }
 }

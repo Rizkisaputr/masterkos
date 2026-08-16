@@ -3,6 +3,7 @@
 namespace App\Http\Requests\CheckIn;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreCheckInRequest extends FormRequest
 {
@@ -10,9 +11,11 @@ class StoreCheckInRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rental_contract_id' => 'required|exists:rental_contracts,id',
-            'tenant_id' => 'required|exists:tenants,id',
-            'room_id' => 'required|exists:rooms,id',
+            'rental_contract_id' => [
+                'required',
+                Rule::exists('rental_contracts', 'id')->where('status', 'active'),
+                Rule::unique('check_ins', 'rental_contract_id'),
+            ],
             'check_in_at' => 'required|date',
             'room_condition' => 'nullable|string',
             'initial_electricity_meter' => 'nullable|numeric|min:0',
@@ -20,7 +23,6 @@ class StoreCheckInRequest extends FormRequest
             'key_quantity' => 'nullable|integer|min:0',
             'deposit_received' => 'nullable|numeric|min:0',
             'inspection_notes' => 'nullable|string',
-            'handled_by' => 'nullable|exists:users,id',
         ];
     }
 }

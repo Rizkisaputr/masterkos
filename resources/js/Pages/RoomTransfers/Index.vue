@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { Plus, Eye, Pencil, Trash2 } from '@lucide/vue';
 import { ref, computed } from 'vue';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { formatDateTime } from '@/Utils/date';
 import DataTable from '@/Components/DataTable.vue';
 import Badge from '@/Components/Badge.vue';
 import Card from '@/Components/Card.vue';
@@ -30,7 +31,7 @@ const rows = computed(() => (props.transfers?.data || []).map(t => ({
     from_room: t.from_room?.name || t.from_room?.code || '-',
     to_room: t.to_room?.name || t.to_room?.code || '-',
     transfer_date: t.transfer_date || '-',
-    created_at: t.created_at || '-',
+    created_at: formatDateTime(t.created_at),
     status: t.status,
 })));
 

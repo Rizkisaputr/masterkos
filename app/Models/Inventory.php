@@ -30,8 +30,8 @@ class Inventory extends Model
 
     protected $casts = [
         'quantity' => 'integer',
-        'purchase_date' => 'date',
-        'warranty_expired_at' => 'date',
+        'purchase_date' => 'date:Y-m-d',
+        'warranty_expired_at' => 'date:Y-m-d',
         'purchase_price' => 'decimal:2',
     ];
 

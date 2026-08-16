@@ -36,7 +36,7 @@ class Tenant extends Model
     ];
 
     protected $casts = [
-        'birth_date' => 'date',
+        'birth_date' => 'date:Y-m-d',
         'status' => TenantStatus::class,
     ];
 

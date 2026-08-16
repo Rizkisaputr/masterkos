@@ -58,4 +58,13 @@ class RentalContractService
     {
         RentalContract::findOrFail($id)->delete();
     }
+
+    public function getActiveList()
+    {
+        return RentalContract::query()
+            ->whereIn('status', [ContractStatus::Active, ContractStatus::Expiring])
+            ->with('tenant:id,name')
+            ->orderBy('contract_number')
+            ->get(['id', 'contract_number', 'tenant_id', 'end_date', 'rental_price']);
+    }
 }

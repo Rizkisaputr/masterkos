@@ -8,6 +8,9 @@ use App\Http\Requests\Reservation\UpdateReservationRequest;
 use App\Services\ReservationService;
 use App\Services\PropertyService;
 use App\Services\RoomService;
+use App\Models\ProspectiveTenant;
+use App\Models\Room;
+use App\Enums\RoomStatus;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Redirect;
@@ -37,14 +40,18 @@ class ReservationController extends Controller
     {
         $properties = $this->propertyService->getActiveList();
 
-        return Inertia::render('Reservations/Create', ['properties' => $properties]);
+        return Inertia::render('Reservations/Create', [
+            'properties' => $properties,
+            'prospectiveTenants' => ProspectiveTenant::query()->orderBy('name')->get(['id', 'name', 'property_id']),
+            'rooms' => Room::query()->where('status', RoomStatus::Available)->orderBy('code')->get(['id', 'property_id', 'code', 'name']),
+        ]);
     }
 
     public function store(StoreReservationRequest $request)
     {
         $this->reservationService->create([...$request->validated(), 'created_by' => auth()->id()]);
 
-        return Redirect::to(route('reservations.index'))->with('success', 'Reservasi berhasil dibuat.');
+        return Redirect::to(route('reservations.index'))->with('success', 'Data berhasil ditambahkan.');
     }
 
     public function show(int $id)
@@ -69,13 +76,13 @@ class ReservationController extends Controller
     {
         $this->reservationService->update($id, $request->validated());
 
-        return Redirect::to(route('reservations.index'))->with('success', 'Reservasi berhasil diperbarui.');
+        return Redirect::to(route('reservations.index'))->with('success', 'Data berhasil diperbarui.');
     }
 
     public function destroy(int $id)
     {
         $this->reservationService->delete($id);
 
-        return Redirect::back()->with('success', 'Reservasi berhasil dihapus.');
+        return Redirect::back()->with('success', 'Data berhasil dihapus.');
     }
 }

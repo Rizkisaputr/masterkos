@@ -27,4 +27,9 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
         ];
     }
+
+    public function locations()
+    {
+        return $this->hasMany(UserLocation::class);
+    }
 }

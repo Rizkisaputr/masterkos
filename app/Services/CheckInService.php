@@ -5,6 +5,11 @@ namespace App\Services;
 use App\Models\CheckIn;
 use App\Models\Room;
 use App\Enums\RoomStatus;
+use App\Enums\ContractStatus;
+use App\Enums\TenantStatus;
+use App\Models\RentalContract;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CheckInService
 {
@@ -24,9 +29,23 @@ class CheckInService
 
     public function create(array $data): CheckIn
     {
-        $checkIn = CheckIn::create($data);
-        Room::where('id', $data['room_id'])->update(['status' => RoomStatus::Occupied]);
-        return $checkIn;
+        return DB::transaction(function () use ($data) {
+            $contract = RentalContract::query()->lockForUpdate()->findOrFail($data['rental_contract_id']);
+
+            if ($contract->status !== ContractStatus::Active || $contract->checkIn()->exists()) {
+                throw ValidationException::withMessages(['rental_contract_id' => 'Kontrak tidak dapat diproses untuk check-in.']);
+            }
+
+            $checkIn = CheckIn::create([
+                ...$data,
+                'tenant_id' => $contract->tenant_id,
+                'room_id' => $contract->room_id,
+            ]);
+            $contract->room()->update(['status' => RoomStatus::Occupied]);
+            $contract->tenant()->update(['status' => TenantStatus::Active]);
+
+            return $checkIn;
+        });
     }
 
     public function update(int $id, array $data): CheckIn

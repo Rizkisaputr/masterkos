@@ -53,10 +53,6 @@ function formatDate(val) { return val || '-'; }
                                 <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ document.tenant?.name || '-' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-sm text-gray-500 dark:text-gray-400">Tanggal Kadaluwarsa</dt>
-                                <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ formatDate(document.expired_at) }}</dd>
-                            </div>
-                            <div>
                                 <dt class="text-sm text-gray-500 dark:text-gray-400">Tanggal Upload</dt>
                                 <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ formatDate(document.created_at) }}</dd>
                             </div>

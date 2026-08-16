@@ -28,7 +28,7 @@ class Expense extends Model
     ];
 
     protected $casts = [
-        'expense_date' => 'date',
+        'expense_date' => 'date:Y-m-d',
         'approved_at' => 'datetime',
         'amount' => 'decimal:2',
     ];

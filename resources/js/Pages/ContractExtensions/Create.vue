@@ -6,6 +6,7 @@ import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 
 const props = defineProps({ contracts: Array });
 
@@ -51,8 +52,8 @@ function submit() {
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.previous_price" label="Harga Sewa (Sebelumnya)" :error="form.errors.previous_price" type="number" />
-                        <FormInput v-model="form.new_price" label="Harga Sewa (Baru)" :error="form.errors.new_price" type="number" />
+                        <CurrencyInput v-model="form.previous_price" label="Harga Sewa (Sebelumnya)" :error="form.errors.previous_price" />
+                        <CurrencyInput v-model="form.new_price" label="Harga Sewa (Baru)" :error="form.errors.new_price" />
                     </div>
 
                     <FormInput v-model="form.extension_duration" label="Durasi Perpanjangan (bulan)" :error="form.errors.extension_duration" type="number" min="1" />

@@ -31,10 +31,18 @@ class RolePermissionSeeder extends Seeder
             'create reservations', 'edit reservations', 'delete reservations', 'view reservations',
             // Tenants
             'create tenants', 'edit tenants', 'delete tenants', 'view tenants',
+            'create tenant documents', 'edit tenant documents', 'delete tenant documents', 'view tenant documents',
             // Contracts
             'create contracts', 'edit contracts', 'delete contracts', 'view contracts', 'approve contracts',
+            // Contract Extensions
+            'create contract extensions', 'edit contract extensions', 'delete contract extensions', 'view contract extensions',
+            'approve contract extensions', 'reject contract extensions', 'cancel contract extensions',
+            // Room Transfers
+            'create room transfers', 'edit room transfers', 'delete room transfers', 'view room transfers',
+            'approve room transfers', 'cancel room transfers',
             // Check In/Out
-            'create check-ins', 'edit check-ins', 'view check-ins', 'create check-outs', 'edit check-outs', 'view check-outs',
+            'create check-ins', 'edit check-ins', 'delete check-ins', 'view check-ins',
+            'create check-outs', 'edit check-outs', 'delete check-outs', 'view check-outs',
             // Bills
             'create bills', 'edit bills', 'delete bills', 'view bills', 'generate bills',
             // Payments
@@ -91,8 +99,14 @@ class RolePermissionSeeder extends Seeder
             'create prospective tenants', 'edit prospective tenants', 'delete prospective tenants', 'view prospective tenants',
             'create reservations', 'edit reservations', 'delete reservations', 'view reservations',
             'create tenants', 'edit tenants', 'delete tenants', 'view tenants',
+            'create tenant documents', 'edit tenant documents', 'delete tenant documents', 'view tenant documents',
             'create contracts', 'edit contracts', 'delete contracts', 'view contracts',
-            'create check-ins', 'edit check-ins', 'view check-ins', 'create check-outs', 'edit check-outs', 'view check-outs',
+            'create contract extensions', 'edit contract extensions', 'delete contract extensions', 'view contract extensions',
+            'approve contract extensions', 'reject contract extensions', 'cancel contract extensions',
+            'create room transfers', 'edit room transfers', 'delete room transfers', 'view room transfers',
+            'approve room transfers', 'cancel room transfers',
+            'create check-ins', 'edit check-ins', 'delete check-ins', 'view check-ins',
+            'create check-outs', 'edit check-outs', 'delete check-outs', 'view check-outs',
             'create bills', 'edit bills', 'view bills',
             'create payments', 'edit payments', 'view payments', 'verify payments',
             'create deposits', 'edit deposits', 'view deposits', 'refund deposits',

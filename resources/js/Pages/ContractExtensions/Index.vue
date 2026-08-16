@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { Plus, Eye, Pencil, Trash2 } from '@lucide/vue';
 import { ref, computed } from 'vue';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { formatDateTime } from '@/Utils/date';
 import DataTable from '@/Components/DataTable.vue';
 import Badge from '@/Components/Badge.vue';
 import Card from '@/Components/Card.vue';
@@ -33,7 +34,7 @@ const rows = computed(() => (props.extensions?.data || []).map(e => ({
     new_end_date: e.new_end_date || '-',
     duration_label: e.extension_duration ? e.extension_duration + ' bulan' : '-',
     price_label: e.new_price ? 'Rp ' + Number(e.new_price).toLocaleString('id-ID') : '-',
-    created_at: e.created_at || '-',
+    created_at: formatDateTime(e.created_at),
     status: e.status,
 })));
 

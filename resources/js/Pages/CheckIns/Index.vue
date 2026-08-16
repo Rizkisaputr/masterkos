@@ -25,7 +25,7 @@ const rows = computed(() => (props.checkIns?.data || []).map(c => ({
     tenant_name: c.tenant?.name || '-',
     room_name: c.room?.name || c.room?.code || '-',
     check_in_at: c.check_in_at || '-',
-    handled_by_name: c.handledBy?.name || '-',
+    handled_by_name: c.handled_by?.name || '-',
 })));
 
 function confirmDelete(id) { deleteId.value = id; showDeleteModal.value = true; }

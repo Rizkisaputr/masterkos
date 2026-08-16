@@ -33,10 +33,10 @@ class Bill extends Model
     ];
 
     protected $casts = [
-        'billing_period_start' => 'date',
-        'billing_period_end' => 'date',
-        'bill_date' => 'date',
-        'due_date' => 'date',
+        'billing_period_start' => 'date:Y-m-d',
+        'billing_period_end' => 'date:Y-m-d',
+        'bill_date' => 'date:Y-m-d',
+        'due_date' => 'date:Y-m-d',
         'subtotal' => 'decimal:2',
         'discount' => 'decimal:2',
         'late_fee' => 'decimal:2',

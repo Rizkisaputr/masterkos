@@ -6,6 +6,7 @@ use App\Enums\RentalCycle;
 use App\Enums\ReservationStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Rule;
 
 class StoreReservationRequest extends FormRequest
 {
@@ -13,20 +14,36 @@ class StoreReservationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'prospective_tenant_id' => 'nullable|exists:prospective_tenants,id',
+            'prospective_tenant_id' => 'required|exists:prospective_tenants,id',
             'property_id' => 'required|exists:properties,id',
-            'room_id' => 'nullable|exists:rooms,id',
-            'planned_check_in_date' => 'nullable|date',
+            'room_id' => [
+                'required',
+                Rule::exists('rooms', 'id')
+                    ->where('property_id', $this->input('property_id'))
+                    ->where('status', 'available'),
+            ],
+            'planned_check_in_date' => 'required|date',
             'planned_check_out_date' => 'nullable|date|after_or_equal:planned_check_in_date',
             'rental_cycle' => [new Enum(RentalCycle::class)],
             'rental_duration' => 'nullable|integer|min:1',
-            'rental_price' => 'nullable|numeric|min:0',
+            'rental_price' => 'required|numeric|min:0',
             'down_payment' => 'nullable|numeric|min:0',
             'deposit_amount' => 'nullable|numeric|min:0',
             'payment_deadline' => 'nullable|date',
             'status' => [new Enum(ReservationStatus::class)],
             'notes' => 'nullable|string',
             'created_by' => 'nullable|exists:users,id',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'prospective_tenant_id.required' => 'Calon penghuni wajib dipilih.',
+            'room_id.required' => 'Kamar wajib dipilih.',
+            'room_id.exists' => 'Kamar tidak tersedia pada properti yang dipilih.',
+            'planned_check_in_date.required' => 'Rencana check-in wajib diisi.',
+            'rental_price.required' => 'Harga sewa wajib diisi.',
         ];
     }
 }

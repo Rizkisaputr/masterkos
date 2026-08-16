@@ -56,7 +56,7 @@ function formatPrice(val) { return val ? 'Rp ' + Number(val).toLocaleString('id-
                         </div>
                         <div>
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Ditangani Oleh</dt>
-                            <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ checkIn.handledBy?.name || checkIn.handled_by || '-' }}</dd>
+                            <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ checkIn.handled_by?.name || '-' }}</dd>
                         </div>
                     </dl>
                 </Card>

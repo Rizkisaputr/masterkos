@@ -65,11 +65,13 @@ class RoomTransferController extends Controller
         $transfer = $this->roomTransferService->findById($id);
         $contracts = $this->rentalContractService->getActiveList();
         $tenants = $this->tenantService->getActiveList();
+        $rooms = $this->roomService->getActiveList();
 
         return Inertia::render('RoomTransfers/Edit', [
             'transfer' => $transfer,
             'contracts' => $contracts,
             'tenants' => $tenants,
+            'rooms' => $rooms,
         ]);
     }
 

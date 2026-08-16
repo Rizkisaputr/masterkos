@@ -112,6 +112,14 @@ class RoomService
             ->toArray();
     }
 
+    public function getActiveList(): array
+    {
+        return Room::where('is_active', true)
+            ->orderBy('name')
+            ->pluck('name', 'id')
+            ->toArray();
+    }
+
     public function getByFloor(int $floorId): array
     {
         return Room::where('floor_id', $floorId)

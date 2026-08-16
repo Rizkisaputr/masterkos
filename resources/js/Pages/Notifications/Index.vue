@@ -6,6 +6,7 @@ import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import Pagination from '@/Components/Pagination.vue';
 import Badge from '@/Components/Badge.vue';
+import { formatDateTime } from '@/Utils/date';
 
 const props = defineProps({ notifications: Object });
 
@@ -15,7 +16,7 @@ const rows = computed(() => (props.notifications?.data || []).map(n => ({
     type: classBasename(n.type),
     data: n.data,
     read_at: n.read_at,
-    created_at: n.created_at?.diffForHumans ? n.created_at.diffForHumans() : n.created_at,
+    created_at: formatDateTime(n.created_at),
     is_read: !!n.read_at,
 })));
 

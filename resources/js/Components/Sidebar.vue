@@ -59,7 +59,7 @@ const navigation = [
             },
             { name: "Reservasi", href: "/reservations", permission: null },
             { name: "Data Penghuni", href: "/tenants", permission: null },
-            { name: "Dokumen Penghuni", href: "#", permission: null },
+            { name: "Dokumen Penghuni", href: "/tenant-documents", permission: null },
         ],
     },
     {
@@ -69,8 +69,8 @@ const navigation = [
             { name: "Kontrak", href: "/rental-contracts", permission: null },
             { name: "Check-In", href: "/check-ins", permission: null },
             { name: "Check-Out", href: "/check-outs", permission: null },
-            { name: "Perpanjangan Sewa", href: "#", permission: null },
-            { name: "Pindah Kamar", href: "#", permission: null },
+            { name: "Perpanjangan Sewa", href: "/contract-extensions", permission: null },
+            { name: "Pindah Kamar", href: "/room-transfers", permission: null },
         ],
     },
     {
@@ -81,8 +81,8 @@ const navigation = [
             { name: "Pembayaran", href: "/payments", permission: null },
             { name: "Deposit", href: "/deposits", permission: null },
             { name: "Pengeluaran", href: "/expenses", permission: null },
-            { name: "Meter Listrik & Air", href: "#", permission: null },
-            { name: "Tunggakan", href: "#", permission: null },
+            { name: "Meter Listrik & Air", href: "/meter-readings", permission: null },
+            { name: "Tunggakan", href: "/arrears", permission: null },
         ],
     },
     {
@@ -96,7 +96,7 @@ const navigation = [
             },
             { name: "Inventaris", href: "/inventories", permission: null },
             { name: "Pengumuman", href: "/announcements", permission: null },
-            { name: "Peraturan Kos", href: "#", permission: null },
+            { name: "Peraturan Kos", href: "/boarding-rules", permission: null },
         ],
     },
     {
@@ -123,23 +123,23 @@ const navigation = [
                 href: "/reports/maintenance",
                 permission: null,
             },
-            { name: "Laporan Pembayaran", href: "#", permission: null },
-            { name: "Laporan Laba Rugi", href: "#", permission: null },
-            { name: "Laporan Inventaris", href: "#", permission: null },
+            { name: "Laporan Pembayaran", href: "/reports/payments", permission: null },
+            { name: "Laporan Laba Rugi", href: "/reports/profit-loss", permission: null },
+            { name: "Laporan Inventaris", href: "/reports/inventory", permission: null },
         ],
     },
     {
         name: "Pengaturan",
         icon: Settings,
         children: [
-            { name: "Profil Bisnis", href: "#", permission: null },
-            { name: "Pengguna", href: "/users", permission: null },
-            { name: "Role & Permission", href: "/roles", permission: null },
-            { name: "Rekening Pembayaran", href: "#", permission: null },
-            { name: "Template Kontrak", href: "#", permission: null },
-            { name: "Pengaturan Denda", href: "#", permission: null },
-            { name: "Activity Log", href: "#", permission: null },
-            { name: "Notifikasi", href: "/notifications", permission: null },
+            { name: "Profil Bisnis", href: "/settings/business-profile", permission: "edit settings" },
+            { name: "Pengguna", href: "/users", permission: "view users" },
+            { name: "Role & Permission", href: "/roles", permission: "view roles" },
+            { name: "Rekening Pembayaran", href: "/settings/payment-accounts", permission: "edit settings" },
+            { name: "Template Kontrak", href: "/settings/contract-template", permission: "edit settings" },
+            { name: "Pengaturan Denda", href: "/settings/late-fee", permission: "edit settings" },
+            { name: "Activity Log", href: "/activity-logs", permission: "view activity logs" },
+            { name: "Notifikasi", href: "/notifications", permission: "view notifications" },
         ],
     },
 ];
@@ -160,8 +160,8 @@ function isChildActive(children) {
     });
 }
 
-const permissions = computed(() => page.props.auth?.permissions || []);
-const userRole = computed(() => page.props.auth?.user?.roles?.[0]?.name || "");
+const permissions = computed(() => page.props.auth?.user?.all_permissions || []);
+const userRole = computed(() => page.props.auth?.user?.roles?.[0] || "");
 
 function hasPermission(permission) {
     if (!permission) return true;

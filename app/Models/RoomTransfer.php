@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\RoomTransferStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class RoomTransfer extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'tenant_id',
@@ -20,12 +22,18 @@ class RoomTransfer extends Model
         'reason',
         'notes',
         'created_by',
+        'status',
+        'approved_by',
+        'approved_at',
+        'updated_by',
     ];
 
     protected $casts = [
-        'transfer_date' => 'date',
+        'transfer_date' => 'date:Y-m-d',
         'additional_cost' => 'decimal:2',
         'refund_amount' => 'decimal:2',
+        'status' => RoomTransferStatus::class,
+        'approved_at' => 'datetime',
     ];
 
     public function tenant()
@@ -51,5 +59,25 @@ class RoomTransfer extends Model
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function fromRoom()
+    {
+        return $this->previousRoom();
+    }
+
+    public function toRoom()
+    {
+        return $this->newRoom();
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 }

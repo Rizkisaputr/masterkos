@@ -12,6 +12,8 @@ use App\Services\RoomService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Redirect;
+use App\Models\Room;
+use App\Enums\RoomStatus;
 
 class RentalContractController extends Controller
 {
@@ -29,7 +31,7 @@ class RentalContractController extends Controller
         $properties = $this->propertyService->getActiveList();
 
         return Inertia::render('RentalContracts/Index', [
-            'contracts' => $contracts,
+            'rentalContracts' => $contracts,
             'filters' => $filters,
             'properties' => $properties,
         ]);
@@ -43,6 +45,10 @@ class RentalContractController extends Controller
         return Inertia::render('RentalContracts/Create', [
             'properties' => $properties,
             'tenants' => $tenants,
+            'rooms' => Room::query()
+                ->whereIn('status', [RoomStatus::Available, RoomStatus::Reserved])
+                ->orderBy('code')
+                ->get(['id', 'property_id', 'code', 'name', 'current_price']),
         ]);
     }
 
@@ -50,7 +56,7 @@ class RentalContractController extends Controller
     {
         $this->rentalContractService->create([...$request->validated(), 'created_by' => auth()->id()]);
 
-        return Redirect::to(route('rental-contracts.index'))->with('success', 'Kontrak sewa berhasil dibuat.');
+        return Redirect::to(route('rental-contracts.index'))->with('success', 'Data berhasil ditambahkan.');
     }
 
     public function show(int $id)
@@ -70,6 +76,13 @@ class RentalContractController extends Controller
             'contract' => $contract,
             'properties' => $properties,
             'tenants' => $tenants,
+            'rooms' => Room::query()
+                ->where(function ($query) use ($contract) {
+                    $query->whereIn('status', [RoomStatus::Available, RoomStatus::Reserved])
+                        ->orWhere('id', $contract->room_id);
+                })
+                ->orderBy('code')
+                ->get(['id', 'property_id', 'code', 'name', 'current_price']),
         ]);
     }
 
@@ -77,13 +90,13 @@ class RentalContractController extends Controller
     {
         $this->rentalContractService->update($id, $request->validated());
 
-        return Redirect::to(route('rental-contracts.index'))->with('success', 'Kontrak sewa berhasil diperbarui.');
+        return Redirect::to(route('rental-contracts.index'))->with('success', 'Data berhasil diperbarui.');
     }
 
     public function destroy(int $id)
     {
         $this->rentalContractService->delete($id);
 
-        return Redirect::back()->with('success', 'Kontrak sewa berhasil dihapus.');
+        return Redirect::back()->with('success', 'Data berhasil dihapus.');
     }
 }

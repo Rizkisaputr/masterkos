@@ -7,6 +7,7 @@ import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
+import CurrencyInput from '@/Components/CurrencyInput.vue';
 
 const props = defineProps({ reservation: Object, properties: Object });
 const form = useForm({ property_id: props.reservation.property_id, prospective_tenant_id: props.reservation.prospective_tenant_id || '', room_id: props.reservation.room_id || '', planned_check_in_date: props.reservation.planned_check_in_date || '', planned_check_out_date: props.reservation.planned_check_out_date || '', rental_cycle: props.reservation.rental_cycle || 'monthly', rental_duration: props.reservation.rental_duration || 1, rental_price: props.reservation.rental_price ?? '', down_payment: props.reservation.down_payment ?? '', deposit_amount: props.reservation.deposit_amount ?? '', payment_deadline: props.reservation.payment_deadline || '', status: props.reservation.status, notes: props.reservation.notes || '' });
@@ -33,11 +34,11 @@ function submit() { form.put(route('reservations.update', props.reservation.id))
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <FormSelect v-model="form.rental_cycle" label="Siklus Sewa" :options="cycleOptions" />
                         <FormInput v-model="form.rental_duration" label="Durasi" type="number" min="1" />
-                        <FormInput v-model="form.rental_price" label="Harga Sewa" type="number" step="0.01" min="0" />
+                        <CurrencyInput v-model="form.rental_price" label="Harga Sewa" />
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.down_payment" label="Uang Muka" type="number" step="0.01" min="0" />
-                        <FormInput v-model="form.deposit_amount" label="Deposit" type="number" step="0.01" min="0" />
+                        <CurrencyInput v-model="form.down_payment" label="Uang Muka" />
+                        <CurrencyInput v-model="form.deposit_amount" label="Deposit" />
                     </div>
                     <FormInput v-model="form.payment_deadline" label="Batas Pembayaran" type="date" />
                     <FormSelect v-model="form.status" label="Status" :options="statusOptions" />

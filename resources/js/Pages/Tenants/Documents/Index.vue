@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { Plus, Eye, Trash2, Download } from '@lucide/vue';
 import { ref, computed } from 'vue';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { formatDateTime } from '@/Utils/date';
 import DataTable from '@/Components/DataTable.vue';
 import Badge from '@/Components/Badge.vue';
 import Card from '@/Components/Card.vue';
@@ -17,7 +18,6 @@ const columns = [
     { key: 'document_type_label', label: 'Jenis', sortable: true },
     { key: 'document_number', label: 'Nomor Dokumen', sortable: false },
     { key: 'tenant.name', label: 'Penghuni', sortable: false },
-    { key: 'expired_at', label: 'Kadaluwarsa', sortable: true },
     { key: 'created_at', label: 'Tanggal Upload', sortable: true },
 ];
 const meta = computed(() => { if (!props.documents?.data) return null; const { data: _, ...rest } = props.documents; return rest; });
@@ -26,8 +26,7 @@ const rows = computed(() => (props.documents?.data || []).map(d => ({
     document_type_label: d.document_type_label || '-',
     document_number: d.document_number || '-',
     tenant: d.tenant,
-    expired_at: d.expired_at || '-',
-    created_at: d.created_at || '-',
+    created_at: formatDateTime(d.created_at),
     file_path: d.file_path,
 })));
 

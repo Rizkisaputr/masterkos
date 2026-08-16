@@ -21,7 +21,7 @@ class TenantDocument extends Model
     ];
 
     protected $casts = [
-        'expired_at' => 'date',
+        'expired_at' => 'date:Y-m-d',
     ];
 
     public function tenant()

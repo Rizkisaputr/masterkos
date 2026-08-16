@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Illuminate\Support\Facades\Redirect;
+use Illuminate\Http\RedirectResponse;
 
 class NotificationController extends Controller
 {
@@ -23,18 +23,18 @@ class NotificationController extends Controller
         ]);
     }
 
-    public function markAsRead(string $id)
+    public function markAsRead(string $id): RedirectResponse
     {
         $this->notificationService->markAsRead($id);
 
-        return response()->json(['success' => true]);
+        return back()->with('success', 'Notifikasi ditandai sudah dibaca.');
     }
 
-    public function markAllAsRead()
+    public function markAllAsRead(): RedirectResponse
     {
         $this->notificationService->markAllAsRead();
 
-        return response()->json(['success' => true]);
+        return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }
 
     public function latest()
