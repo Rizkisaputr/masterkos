@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests\Property;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdatePropertyRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
+
     public function authorize(): bool
     {
         return true;
@@ -15,7 +18,7 @@ class UpdatePropertyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => ['required', 'string', 'max:20', Rule::unique('properties', 'code')->ignore($this->route('id'))],
+            'code' => ['required', 'string', 'max:20', Rule::unique('properties', 'code')->where('company_id', $this->currentCompanyId())->ignore($this->route('id'))],
             'name' => 'required|string|max:255',
             'address' => 'nullable|string|max:500',
             'province' => 'nullable|string|max:100',

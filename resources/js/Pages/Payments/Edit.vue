@@ -8,11 +8,9 @@ import FormInput from '@/Components/FormInput.vue';
 import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
 
-const props = defineProps({ payment: Object, bills: Array, tenants: Array, paymentMethods: Array });
+const props = defineProps({ payment: Object, paymentContext: Object, paymentMethods: Array });
 
 const form = useForm({
-    bill_id: props.payment.bill_id,
-    tenant_id: props.payment.tenant_id,
     payment_method_id: props.payment.payment_method_id || '',
     payment_date: props.payment.payment_date || '',
     amount: props.payment.amount || '',
@@ -42,9 +40,14 @@ function submit() {
 
             <Card>
                 <form @submit.prevent="submit" class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormSelect v-model="form.bill_id" label="Tagihan" :options="(bills || []).map(b => ({value: b.id, label: b.bill_number}))" :error="form.errors.bill_id" required />
-                        <FormSelect v-model="form.tenant_id" label="Penghuni" :options="(tenants || []).map(t => ({value: t.id, label: t.name}))" :error="form.errors.tenant_id" required />
+                    <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                        <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
+                            <div><p class="text-gray-500 dark:text-gray-400">Penghuni</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ paymentContext.tenant.name }}</p></div>
+                            <div><p class="text-gray-500 dark:text-gray-400">Tagihan</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ paymentContext.bills[0].bill_number }}</p></div>
+                            <div><p class="text-gray-500 dark:text-gray-400">Kontrak</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ paymentContext.contract.contract_number }}</p></div>
+                            <div><p class="text-gray-500 dark:text-gray-400">Properti / Kamar</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ paymentContext.property.name }} / {{ paymentContext.room.code }}</p></div>
+                        </div>
+                        <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">Relasi penghuni dan tagihan dikunci saat mengedit pembayaran.</p>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -2,17 +2,19 @@
 
 namespace App\Http\Requests\CheckIn;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateCheckInRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool { return true; }
     public function rules(): array
     {
         return [
-            'rental_contract_id' => 'required|exists:rental_contracts,id',
-            'tenant_id' => 'required|exists:tenants,id',
-            'room_id' => 'required|exists:rooms,id',
+            'rental_contract_id' => ['required', $this->currentCompanyContractRule()],
+            'tenant_id' => ['required', $this->currentCompanyTenantRule()],
+            'room_id' => ['required', $this->currentCompanyRoomRule()],
             'check_in_at' => 'required|date',
             'room_condition' => 'nullable|string',
             'initial_electricity_meter' => 'nullable|numeric|min:0',

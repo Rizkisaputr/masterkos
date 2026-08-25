@@ -23,16 +23,13 @@ class InventoryController extends Controller
         return Inertia::render('Inventories/Index', [
             'inventories' => $this->inventoryService->getAll($filters),
             'filters' => $filters,
-            'properties' => Property::select('id', 'name')->get(),
+            'properties' => $this->inventoryService->getOptions()['properties'],
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('Inventories/Create', [
-            'properties' => Property::select('id', 'name')->get(),
-            'rooms' => Room::select('id', 'name')->get(),
-        ]);
+        return Inertia::render('Inventories/Create', $this->inventoryService->getOptions());
     }
 
     public function store(StoreInventoryRequest $request): RedirectResponse
@@ -53,8 +50,7 @@ class InventoryController extends Controller
         $inventory = $this->inventoryService->findById($id);
         return Inertia::render('Inventories/Edit', [
             'inventory' => $inventory,
-            'properties' => Property::select('id', 'name')->get(),
-            'rooms' => Room::select('id', 'name')->get(),
+            ...$this->inventoryService->getOptions(),
         ]);
     }
 

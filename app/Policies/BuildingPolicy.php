@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Building;
+use App\Models\User;
+use App\Services\CompanyContext;
+
+class BuildingPolicy
+{
+    public function __construct(private readonly CompanyContext $companyContext) {}
+
+    public function viewAny(User $user): bool
+    {
+        return $this->companyContext->current() !== null;
+    }
+
+    public function view(User $user, Building $building): bool
+    {
+        return $building->property()->where('company_id', $this->companyContext->current()?->id)->exists();
+    }
+
+    public function create(User $user): bool
+    {
+        return $this->viewAny($user);
+    }
+
+    public function update(User $user, Building $building): bool
+    {
+        return $this->view($user, $building);
+    }
+
+    public function delete(User $user, Building $building): bool
+    {
+        return $this->view($user, $building);
+    }
+}

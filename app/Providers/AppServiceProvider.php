@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\ActivityLog;
 use App\Models\Announcement;
 use App\Models\Bill;
 use App\Models\Building;
@@ -23,10 +22,17 @@ use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\RoomTransfer;
 use App\Models\RoomType;
+use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\TenantDocument;
-use App\Models\Setting;
+use App\Models\User;
+use App\Models\CompanyFeatureOverride;
+use App\Models\CompanyPlanAssignment;
+use App\Models\CompanyUser;
 use App\Observers\BaseModelObserver;
+use App\Services\CompanyContext;
+use App\Services\TenantPortalContext;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
@@ -34,12 +40,17 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->scoped(CompanyContext::class);
+        $this->app->scoped(TenantPortalContext::class);
     }
 
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        Gate::before(function (User $user): ?bool {
+            return $user->isPlatformSuperAdmin() ? true : null;
+        });
 
         $models = [
             Announcement::class, Bill::class, Building::class, CheckIn::class,
@@ -50,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
             Room::class, RoomTransfer::class, RoomType::class, Tenant::class,
             TenantDocument::class,
             Setting::class,
+            CompanyFeatureOverride::class, CompanyPlanAssignment::class, CompanyUser::class,
         ];
 
         foreach ($models as $model) {

@@ -7,8 +7,14 @@ import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
 import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
+import axios from 'axios';
+import { computed, ref, watch } from 'vue';
 
-const props = defineProps({ bills: Array, tenants: Array, paymentMethods: Array });
+const props = defineProps({ tenants: Array, paymentMethods: Array });
+const tenantContext = ref(null);
+const lookupError = ref('');
+const loadingContext = ref(false);
+let lookupSequence = 0;
 
 const form = useForm({
     bill_id: '',
@@ -18,6 +24,37 @@ const form = useForm({
     amount: '',
     reference_number: '',
     notes: '',
+});
+
+const billOptions = computed(() => (tenantContext.value?.bills || []).map(bill => ({
+    value: bill.id,
+    label: `${bill.bill_number} • Sisa Rp${Number(bill.remaining_amount).toLocaleString('id-ID')} • Jatuh tempo ${formatDate(bill.due_date)}`,
+})));
+
+const formatDate = value => value
+    ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`))
+    : '-';
+
+watch(() => form.tenant_id, async tenantId => {
+    const sequence = ++lookupSequence;
+    tenantContext.value = null;
+    lookupError.value = '';
+    form.bill_id = '';
+    form.clearErrors('tenant_id', 'bill_id');
+    if (!tenantId) return;
+
+    loadingContext.value = true;
+    try {
+        const { data } = await axios.get(route('payments.tenant-context', tenantId));
+        if (sequence !== lookupSequence) return;
+        tenantContext.value = data;
+        if (data.bills.length === 1) form.bill_id = data.bills[0].id;
+    } catch (error) {
+        if (sequence !== lookupSequence) return;
+        lookupError.value = error.response?.data?.errors?.tenant_id?.[0] || 'Konteks pembayaran penghuni tidak dapat dimuat.';
+    } finally {
+        if (sequence === lookupSequence) loadingContext.value = false;
+    }
 });
 
 function submit() {
@@ -41,10 +78,20 @@ function submit() {
 
             <Card>
                 <form @submit.prevent="submit" class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormSelect v-model="form.bill_id" label="Tagihan" :options="(bills || []).map(b => ({value: b.id, label: b.bill_number}))" :error="form.errors.bill_id" required />
-                        <FormSelect v-model="form.tenant_id" label="Penghuni" :options="(tenants || []).map(t => ({value: t.id, label: t.name}))" :error="form.errors.tenant_id" required />
+                    <FormSelect v-model="form.tenant_id" label="Penghuni" :options="(tenants || []).map(t => ({value: t.id, label: t.name}))" :error="form.errors.tenant_id || lookupError" required />
+
+                    <div v-if="loadingContext" class="rounded-lg border border-gray-200 p-4 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">Memuat kontrak aktif dan tagihan...</div>
+
+                    <div v-if="tenantContext" class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+                        <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
+                            <div><p class="text-gray-500 dark:text-gray-400">Kontrak Aktif</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ tenantContext.contract.contract_number }}</p></div>
+                            <div><p class="text-gray-500 dark:text-gray-400">Properti</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ tenantContext.property.name }}</p></div>
+                            <div><p class="text-gray-500 dark:text-gray-400">Kamar</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ tenantContext.room.code }}<span v-if="tenantContext.room.name !== tenantContext.room.code"> — {{ tenantContext.room.name }}</span></p></div>
+                        </div>
                     </div>
+
+                    <FormSelect v-if="tenantContext?.bills.length" v-model="form.bill_id" label="Tagihan" :options="billOptions" :error="form.errors.bill_id" required />
+                    <div v-else-if="tenantContext" class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">Tidak ada tagihan yang belum dibayar untuk penghuni ini.</div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormSelect v-model="form.payment_method_id" label="Metode Pembayaran" :options="(paymentMethods || []).map(m => ({value: m.id, label: m.name}))" :error="form.errors.payment_method_id" required />
@@ -63,7 +110,7 @@ function submit() {
 
                     <div class="flex items-center justify-end space-x-3">
                         <Link :href="route('payments.index')" class="btn-secondary">Batal</Link>
-                        <button type="submit" class="btn-primary inline-flex items-center space-x-1" :disabled="form.processing">
+                        <button type="submit" class="btn-primary inline-flex items-center space-x-1" :disabled="form.processing || loadingContext || !tenantContext || !form.bill_id">
                             <Save class="h-4 w-4" />
                             <span>Simpan</span>
                         </button>

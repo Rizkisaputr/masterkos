@@ -6,9 +6,16 @@ use App\Models\ProspectiveTenant;
 
 class ProspectiveTenantService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+
+    private function query()
+    {
+        $companyId = $this->companyContext->current()?->id ?? abort(403);
+        return ProspectiveTenant::query()->whereHas('property', fn ($q) => $q->where('company_id', $companyId));
+    }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = ProspectiveTenant::query()->with('property:id,name', 'roomType:id,name');
+        $query = $this->query()->with('property:id,name', 'roomType:id,name');
         if (!empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
                 $q->where('name', 'like', "%{$filters['search']}%")
@@ -27,24 +34,31 @@ class ProspectiveTenantService
 
     public function findById(int $id): ProspectiveTenant
     {
-        return ProspectiveTenant::with(['property', 'roomType', 'reservation'])->findOrFail($id);
+        return $this->query()->with(['property', 'roomType', 'reservation'])->findOrFail($id);
     }
 
     public function create(array $data): ProspectiveTenant
     {
         $data['status'] = $data['status'] ?? 'new';
+        $this->query()->where('property_id', $data['property_id'])->getQuery();
         return ProspectiveTenant::create($data);
     }
 
     public function update(int $id, array $data): ProspectiveTenant
     {
-        $prospect = ProspectiveTenant::findOrFail($id);
+        $prospect = $this->query()->findOrFail($id);
         $prospect->update($data);
         return $prospect->fresh();
     }
 
     public function delete(int $id): void
     {
-        ProspectiveTenant::findOrFail($id)->delete();
+        $this->query()->findOrFail($id)->delete();
+
+    }
+
+    public function getActiveList()
+    {
+        return $this->query()->orderBy('name')->get(['id', 'name', 'property_id']);
     }
 }

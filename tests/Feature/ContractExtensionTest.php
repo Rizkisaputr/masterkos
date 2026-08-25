@@ -10,15 +10,13 @@ use Tests\TestCase;
 
 class ContractExtensionTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Concerns\SetsCompanyContext;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $user = User::factory()->create();
-        $user->assignRole('superadmin');
-        $this->actingAs($user);
+        $this->actingAsCompanySuperAdmin();
     }
 
     public function test_contract_extension_can_be_created(): void

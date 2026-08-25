@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { ArrowLeft, Download, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -12,7 +12,7 @@ const showDeleteModal = ref(false);
 
 function confirmDelete() { showDeleteModal.value = true; }
 function deleteRecord() { router.delete(route('tenant-documents.destroy', props.document.id), { preserveScroll: true, onSuccess: () => { showDeleteModal.value = false; } }); }
-function downloadFile() { window.open('/storage/' + props.document.file_path, '_blank'); }
+function downloadFile() { window.open(route('tenant-documents.download', props.document.id), '_blank'); }
 function formatDate(val) { return val || '-'; }
 </script>
 
@@ -59,7 +59,8 @@ function formatDate(val) { return val || '-'; }
                             <div>
                                 <dt class="text-sm text-gray-500 dark:text-gray-400">File</dt>
                                 <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                                    <a :href="'/storage/' + document.file_path" target="_blank" class="text-primary-600 hover:text-primary-800 dark:text-primary-400">{{ document.file_path }}</a>
+                                    <button v-if="document.file_path" @click="downloadFile" class="text-primary-600 hover:text-primary-800 dark:text-primary-400">Unduh melalui akses terotorisasi</button>
+                                    <span v-else>-</span>
                                 </dd>
                             </div>
                         </dl>

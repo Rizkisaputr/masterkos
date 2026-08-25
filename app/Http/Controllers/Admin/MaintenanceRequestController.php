@@ -25,19 +25,14 @@ class MaintenanceRequestController extends Controller
         return Inertia::render('MaintenanceRequests/Index', [
             'maintenanceRequests' => $this->maintenanceRequestService->getAll($filters),
             'filters' => $filters,
-            'properties' => Property::select('id', 'name')->get(),
+            'properties' => $this->maintenanceRequestService->getOptions()['properties'],
             'stats' => $this->maintenanceRequestService->getStats(),
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('MaintenanceRequests/Create', [
-            'properties' => Property::select('id', 'name')->get(),
-            'rooms' => Room::select('id', 'name')->get(),
-            'tenants' => Tenant::select('id', 'name')->get(),
-            'staff' => User::role(['admin', 'branch_manager', 'staff'])->select('id', 'name')->get(),
-        ]);
+        return Inertia::render('MaintenanceRequests/Create', $this->maintenanceRequestService->getOptions());
     }
 
     public function store(StoreMaintenanceRequestRequest $request): RedirectResponse
@@ -60,10 +55,7 @@ class MaintenanceRequestController extends Controller
         $maintenanceRequest = $this->maintenanceRequestService->findById($id);
         return Inertia::render('MaintenanceRequests/Edit', [
             'maintenanceRequest' => $maintenanceRequest,
-            'properties' => Property::select('id', 'name')->get(),
-            'rooms' => Room::select('id', 'name')->get(),
-            'tenants' => Tenant::select('id', 'name')->get(),
-            'staff' => User::role(['admin', 'branch_manager', 'staff'])->select('id', 'name')->get(),
+            ...$this->maintenanceRequestService->getOptions(),
         ]);
     }
 

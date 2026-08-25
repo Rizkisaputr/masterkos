@@ -17,7 +17,7 @@ function closeSidebar() {
 </script>
 
 <template>
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="mobile-ux min-h-screen overflow-x-hidden bg-gray-50 dark:bg-gray-900">
         <!-- Mobile overlay -->
         <div
             v-if="sidebarOpen"
@@ -33,7 +33,7 @@ function closeSidebar() {
         />
 
         <!-- Main Content -->
-        <div class="flex flex-1 flex-col lg:pl-72">
+        <div class="flex min-w-0 flex-1 flex-col lg:pl-72">
             <!-- Header -->
             <Header
                 :user="user"
@@ -42,7 +42,7 @@ function closeSidebar() {
 
             <!-- Page Content -->
             <main class="flex-1 pb-8">
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+                <div class="mx-auto min-w-0 max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
                     <slot />
                 </div>
             </main>

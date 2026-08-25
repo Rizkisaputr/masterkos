@@ -24,6 +24,8 @@ const form = useForm({
     emergency_contact_phone: props.tenant.emergency_contact_phone || '',
     vehicle_number: props.tenant.vehicle_number || '',
     status: props.tenant.status,
+    historical_move_in_date_precision: props.tenant.historical_move_in_date_precision || 'unknown',
+    historical_move_in_date: props.tenant.historical_move_in_date || '',
     notes: props.tenant.notes || '',
 });
 
@@ -76,6 +78,19 @@ function submit() {
                     </div>
 
                     <FormInput v-model="form.origin_address" label="Alamat Asal" :error="form.errors.origin_address" />
+
+                    <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                        <h2 class="font-semibold text-gray-900 dark:text-white">Riwayat tanggal masuk</h2>
+                        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <FormSelect v-model="form.historical_move_in_date_precision" label="Ketepatan tanggal" :options="[
+                                {value: 'actual', label: 'Actual — tanggal pasti diketahui'},
+                                {value: 'estimated', label: 'Estimated — tanggal hanya perkiraan'},
+                                {value: 'unknown', label: 'Unknown — tanggal masuk lama tidak diketahui'},
+                            ]" :error="form.errors.historical_move_in_date_precision" required />
+                            <FormInput v-if="form.historical_move_in_date_precision !== 'unknown'" v-model="form.historical_move_in_date" label="Tanggal masuk historis" :error="form.errors.historical_move_in_date" type="date" required />
+                        </div>
+                        <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">Pilih Unknown bila tanggal masuk lama memang tidak diketahui.</p>
+                    </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormInput v-model="form.occupation" label="Pekerjaan" :error="form.errors.occupation" />

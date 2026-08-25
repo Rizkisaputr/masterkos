@@ -12,6 +12,13 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class RentalContractFactory extends Factory
 {
     protected $model = RentalContract::class;
+    public function configure(): static
+    {
+        return $this->afterMaking(function (RentalContract $contract) {
+            $room=Room::find($contract->room_id); $tenant=Tenant::find($contract->tenant_id);
+            if($room){$contract->property_id=$room->property_id; if($tenant){$tenant->update(['company_id'=>$room->property->company_id]);}}
+        });
+    }
 
     public function definition(): array
     {

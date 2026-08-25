@@ -2,19 +2,21 @@
 
 namespace App\Http\Requests\Inventory;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreInventoryRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool { return true; }
 
     public function rules(): array
     {
         return [
-            'property_id' => 'required|exists:properties,id',
-            'room_id' => 'nullable|exists:rooms,id',
-            'code' => 'required|string|max:50|unique:inventories,code',
+            'property_id' => ['required',$this->currentCompanyPropertyRule()],
+            'room_id' => ['nullable',$this->currentCompanyRoomRule('property_id')],
+            'code' => ['required','string','max:50',Rule::unique('inventories','code')->where('property_id',$this->input('property_id'))],
             'name' => 'required|string|max:255',
             'category' => 'nullable|string|max:50',
             'quantity' => 'required|integer|min:0',

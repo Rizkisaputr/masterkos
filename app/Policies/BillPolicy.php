@@ -1,0 +1,4 @@
+<?php
+namespace App\Policies;
+use App\Models\{Bill,User}; use App\Services\CompanyContext;
+class BillPolicy { public function __construct(private CompanyContext $c){} public function viewAny(User $u):bool{return(bool)$this->c->current();} public function view(User $u,Bill $r):bool{return $r->property()->where('company_id',$this->c->current()?->id)->exists();} public function create(User $u):bool{return $this->viewAny($u);} public function update(User $u,Bill $r):bool{return $this->view($u,$r);} public function delete(User $u,Bill $r):bool{return $this->view($u,$r);} public function viewPortal(User $u,Bill $r):bool{$t=app(\App\Services\TenantPortalContext::class)->currentTenant();return $t?->user_id===$u->id&&$r->tenant_id===$t->id&&$r->rentalContract()->where('tenant_id',$t->id)->exists()&&$r->property()->where('company_id',$t->company_id)->exists();}}

@@ -12,6 +12,7 @@ use App\Models\Room;
 use App\Services\BillService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,12 +31,12 @@ class BillController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Bills/Create', [
-            'tenants' => Tenant::select('id', 'name')->get(),
-            'properties' => Property::select('id', 'name')->get(),
-            'rooms' => Room::select('id', 'name')->get(),
-            'contracts' => RentalContract::select('id', 'contract_number')->get(),
-        ]);
+        return Inertia::render('Bills/Create', $this->billService->getCreateOptions());
+    }
+
+    public function tenantContext(int $tenant): JsonResponse
+    {
+        return response()->json($this->billService->resolveTenantContext($tenant));
     }
 
     public function store(StoreBillRequest $request): RedirectResponse
@@ -56,10 +57,7 @@ class BillController extends Controller
         $bill = $this->billService->findById($id);
         return Inertia::render('Bills/Edit', [
             'bill' => $bill,
-            'tenants' => Tenant::select('id', 'name')->get(),
-            'properties' => Property::select('id', 'name')->get(),
-            'rooms' => Room::select('id', 'name')->get(),
-            'contracts' => RentalContract::select('id', 'contract_number')->get(),
+            ...$this->billService->getOptions(),
         ]);
     }
 

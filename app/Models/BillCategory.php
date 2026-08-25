@@ -11,12 +11,15 @@ class BillCategory extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'company_id',
         'code',
         'name',
         'description',
         'is_recurring',
         'is_active',
     ];
+
+    public function company() { return $this->belongsTo(Company::class); }
 
     protected $casts = [
         'is_recurring' => 'boolean',

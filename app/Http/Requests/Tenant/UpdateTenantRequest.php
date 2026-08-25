@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Tenant;
 
+use App\Enums\HistoricalMoveInDatePrecision;
 use App\Enums\TenantStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -9,17 +10,31 @@ use Illuminate\Validation\Rules\Enum;
 
 class UpdateTenantRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $precision = $this->input('historical_move_in_date_precision', 'unknown');
+        $this->merge([
+            'historical_move_in_date_precision' => $precision,
+            'historical_move_in_date' => $precision === 'unknown' ? null : $this->input('historical_move_in_date'),
+        ]);
+    }
+
     public function authorize(): bool { return true; }
     public function rules(): array
     {
         return [
-            'user_id' => ['nullable', 'exists:users,id', Rule::unique('tenants', 'user_id')->ignore($this->route('id'))],
             'name' => 'required|string|max:255',
             'identity_number' => ['nullable', 'string', 'max:50', Rule::unique('tenants', 'identity_number')->ignore($this->route('id'))],
             'identity_card_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'birth_place' => 'nullable|string|max:100',
             'birth_date' => 'nullable|date',
+            'historical_move_in_date_precision' => ['required', new Enum(HistoricalMoveInDatePrecision::class)],
+            'historical_move_in_date' => [
+                'nullable', 'date',
+                'required_if:historical_move_in_date_precision,actual,estimated',
+                'prohibited_if:historical_move_in_date_precision,unknown',
+            ],
             'gender' => 'nullable|in:male,female',
             'origin_address' => 'nullable|string',
             'phone' => 'required|string|max:20',
@@ -38,8 +53,9 @@ class UpdateTenantRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.unique' => 'Akun pengguna sudah terhubung dengan penghuni lain.',
             'identity_number.unique' => 'Nomor identitas sudah terdaftar.',
+            'historical_move_in_date.required_if' => 'Tanggal masuk harus diisi untuk data aktual atau perkiraan.',
+            'historical_move_in_date.prohibited_if' => 'Tanggal masuk harus kosong jika riwayat tanggal tidak diketahui.',
         ];
     }
 }

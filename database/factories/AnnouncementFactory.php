@@ -14,6 +14,7 @@ class AnnouncementFactory extends Factory
     public function definition(): array
     {
         return [
+            'company_id' => fn()=>app(\App\Services\CompanyContext::class)->current()?->id ?? \App\Models\Company::factory(),
             'title' => fake()->sentence(),
             'content' => fake()->paragraphs(3, true),
             'target_type' => 'all',

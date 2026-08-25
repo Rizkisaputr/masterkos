@@ -18,15 +18,13 @@ use Tests\TestCase;
 
 class FinancialManagementTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Concerns\SetsCompanyContext;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $user = User::factory()->create();
-        $user->assignRole('superadmin');
-        $this->actingAs($user);
+        $this->actingAsCompanySuperAdmin();
     }
 
     public function test_bill_index_page_loads(): void
@@ -38,16 +36,13 @@ class FinancialManagementTest extends TestCase
 
     public function test_bill_can_be_created(): void
     {
-        $contract = RentalContract::factory()->create();
+        $contract = RentalContract::factory()->create([
+            'billing_anchor_date' => now()->addDays(7)->toDateString(),
+            'billing_interval_months' => 1,
+            'next_due_date' => now()->addDays(7)->toDateString(),
+        ]);
         $response = $this->post(route('bills.store'), [
             'tenant_id' => $contract->tenant_id,
-            'rental_contract_id' => $contract->id,
-            'property_id' => $contract->property_id,
-            'room_id' => $contract->room_id,
-            'billing_period_start' => now()->startOfMonth()->toDateString(),
-            'billing_period_end' => now()->endOfMonth()->toDateString(),
-            'bill_date' => now()->toDateString(),
-            'due_date' => now()->addDays(7)->toDateString(),
             'subtotal' => 1000000,
             'discount' => 0,
             'late_fee' => 0,
@@ -55,11 +50,47 @@ class FinancialManagementTest extends TestCase
         ]);
         $response->assertRedirect(route('bills.index'));
         $this->assertDatabaseCount('bills', 1);
+        $this->assertDatabaseHas('bills', [
+            'tenant_id' => $contract->tenant_id,
+            'rental_contract_id' => $contract->id,
+            'property_id' => $contract->property_id,
+            'room_id' => $contract->room_id,
+            'due_date' => now()->addDays(7)->toDateString(),
+        ]);
+    }
+
+    public function test_bill_tenant_context_auto_resolves_schedule_and_rejects_ambiguous_contract(): void
+    {
+        $dueDate = now()->addDays(7)->toDateString();
+        $contract = RentalContract::factory()->create([
+            'billing_anchor_date' => $dueDate,
+            'billing_interval_months' => 1,
+            'next_due_date' => $dueDate,
+            'status' => 'active',
+        ]);
+
+        $this->getJson(route('bills.tenant-context', $contract->tenant_id))
+            ->assertOk()
+            ->assertJsonPath('contract.id', $contract->id)
+            ->assertJsonPath('property.id', $contract->property_id)
+            ->assertJsonPath('room.id', $contract->room_id)
+            ->assertJsonPath('billing_period_start', $dueDate)
+            ->assertJsonPath('due_date', $dueDate);
+
+        RentalContract::factory()->create([
+            'tenant_id' => $contract->tenant_id,
+            'property_id' => $contract->property_id,
+            'room_id' => $contract->room_id,
+            'status' => 'active',
+        ]);
+        $this->getJson(route('bills.tenant-context', $contract->tenant_id))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('tenant_id');
     }
 
     public function test_bill_can_be_updated(): void
     {
-        $bill = Bill::factory()->create();
+        $bill = Bill::factory()->create(['status' => 'unpaid']);
         $response = $this->put(route('bills.update', $bill->id), [
             'tenant_id' => $bill->tenant_id,
             'rental_contract_id' => $bill->rental_contract_id,
@@ -86,8 +117,8 @@ class FinancialManagementTest extends TestCase
 
     public function test_payment_can_be_created(): void
     {
-        $bill = Bill::factory()->create();
-        $tenant = Tenant::factory()->create();
+        $bill = Bill::factory()->create(['status' => 'unpaid']);
+        $tenant = $bill->tenant;
         $method = PaymentMethod::factory()->create();
         $response = $this->post(route('payments.store'), [
             'bill_id' => $bill->id,

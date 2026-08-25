@@ -2,20 +2,22 @@
 
 namespace App\Http\Requests\Bill;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateBillRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool { return true; }
 
     public function rules(): array
     {
         return [
-            'tenant_id' => 'required|exists:tenants,id',
-            'rental_contract_id' => 'required|exists:rental_contracts,id',
-            'property_id' => 'required|exists:properties,id',
-            'room_id' => 'required|exists:rooms,id',
+            'tenant_id' => ['required', $this->currentCompanyTenantRule()],
+            'rental_contract_id' => ['required', $this->currentCompanyContractRule()],
+            'property_id' => ['required', $this->currentCompanyPropertyRule()],
+            'room_id' => ['required', $this->currentCompanyRoomRule('property_id')],
             'billing_period_start' => 'required|date',
             'billing_period_end' => [
                 'required', 'date', 'after_or_equal:billing_period_start',

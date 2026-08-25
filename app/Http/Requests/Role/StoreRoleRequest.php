@@ -17,7 +17,7 @@ class StoreRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:roles,name'],
+            'name' => ['required', 'string', 'max:255', Rule::unique('roles', 'name')->where('company_id', app(\App\Services\CompanyContext::class)->current()?->id ?? abort(403)), Rule::notIn(['superadmin'])],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', 'exists:permissions,name'],
         ];

@@ -29,12 +29,5 @@ class MeterReadingController extends Controller
     public function update(UpdateMeterReadingRequest $request, int $id) { $this->service->update($id, $request->validated()); return redirect()->route('meter-readings.index')->with('success', 'Data berhasil diperbarui'); }
     public function destroy(int $id) { $this->service->delete($id); return back()->with('success', 'Data berhasil dihapus'); }
 
-    private function options(): array
-    {
-        return [
-            'properties' => Property::where('is_active', true)->orderBy('name')->get(['id', 'name']),
-            'rooms' => Room::where('is_active', true)->orderBy('name')->get(['id', 'name', 'code']),
-            'tenants' => Tenant::orderBy('name')->get(['id', 'name']),
-        ];
-    }
+    private function options(): array { return $this->service->getOptions(); }
 }

@@ -18,7 +18,7 @@ class AnnouncementController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = $request->only(['search', 'target_type', 'is_active', 'sort_field', 'sort_direction']);
+        $filters = $request->only(['search', 'target_type', 'is_active', 'published_from', 'published_to', 'sort_field', 'sort_direction']);
         return Inertia::render('Announcements/Index', [
             'announcements' => $this->announcementService->getAll($filters),
             'filters' => $filters,
@@ -27,9 +27,7 @@ class AnnouncementController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Announcements/Create', [
-            'properties' => Property::select('id', 'name')->get(),
-        ]);
+        return Inertia::render('Announcements/Create', $this->announcementService->getOptions());
     }
 
     public function store(StoreAnnouncementRequest $request): RedirectResponse
@@ -52,7 +50,7 @@ class AnnouncementController extends Controller
         $announcement = $this->announcementService->findById($id);
         return Inertia::render('Announcements/Edit', [
             'announcement' => $announcement,
-            'properties' => Property::select('id', 'name')->get(),
+            ...$this->announcementService->getOptions(),
         ]);
     }
 

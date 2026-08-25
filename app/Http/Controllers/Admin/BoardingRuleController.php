@@ -20,5 +20,5 @@ class BoardingRuleController extends Controller
     public function edit(int $id) { return Inertia::render('BoardingRules/Edit', ['rule' => $this->service->findById($id), 'properties' => $this->properties()]); }
     public function update(UpdateBoardingRuleRequest $request, int $id) { $this->service->update($id, $request->validated()); return redirect()->route('boarding-rules.index')->with('success', 'Data berhasil diperbarui'); }
     public function destroy(int $id) { $this->service->delete($id); return back()->with('success', 'Data berhasil dihapus'); }
-    private function properties() { return Property::orderBy('name')->get(['id', 'name']); }
+    private function properties() { return Property::where('company_id', app(\App\Services\CompanyContext::class)->current()?->id ?? abort(403))->orderBy('name')->get(['id', 'name']); }
 }

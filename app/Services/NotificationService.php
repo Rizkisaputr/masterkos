@@ -17,12 +17,20 @@ use Illuminate\Notifications\DatabaseNotification;
 
 class NotificationService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+
+    private function notifications(User $user)
+    {
+        $companyId = $this->companyContext->current()?->id ?? abort(403);
+        return $user->notifications()->where('data->company_id', $companyId);
+    }
+
     public function getLatest(int $limit = 10): array
     {
         $user = auth()->user();
         if (!$user) return ['unread_count' => 0, 'notifications' => []];
 
-        $notifications = $user->notifications()->latest()->take($limit)->get()->map(function ($n) {
+        $notifications = $this->notifications($user)->latest()->take($limit)->get()->map(function ($n) {
             return [
                 'id' => $n->id,
                 'type' => class_basename($n->type),
@@ -33,7 +41,7 @@ class NotificationService
         });
 
         return [
-            'unread_count' => $user->unreadNotifications()->count(),
+            'unread_count' => $this->notifications($user)->whereNull('read_at')->count(),
             'notifications' => $notifications,
         ];
     }
@@ -43,7 +51,7 @@ class NotificationService
         $user = auth()->user();
         if (!$user) return collect();
 
-        return $user->notifications()->latest()->paginate($perPage);
+        return $this->notifications($user)->latest()->paginate($perPage);
     }
 
     public function markAsRead(string $id): void
@@ -51,7 +59,7 @@ class NotificationService
         $user = auth()->user();
         if (!$user) return;
 
-        $notification = $user->notifications()->where('id', $id)->first();
+        $notification = $this->notifications($user)->where('id', $id)->first();
         if ($notification) {
             $notification->markAsRead();
         }
@@ -62,7 +70,7 @@ class NotificationService
         $user = auth()->user();
         if (!$user) return;
 
-        $user->unreadNotifications->markAsRead();
+        $this->notifications($user)->whereNull('read_at')->update(['read_at' => now()]);
     }
 
     public function sendBillReminder(Bill $bill, User $user): void
@@ -87,7 +95,9 @@ class NotificationService
 
     public function notifyAdmins(string $method, ...$args): void
     {
-        $admins = User::role(['superadmin', 'owner', 'admin'])->where('is_active', true)->get();
+        $companyId = $this->companyContext->current()?->id ?? abort(403);
+        $admins = User::query()->where('is_active', true)->whereHas('companies', fn ($query) => $query
+            ->where('companies.id', $companyId)->where('company_users.status', 'active'))->get();
         foreach ($admins as $admin) {
             $this->{$method}($args[0], $admin);
         }

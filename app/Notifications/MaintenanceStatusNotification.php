@@ -29,6 +29,7 @@ class MaintenanceStatusNotification extends Notification
         ];
 
         return [
+            'company_id' => $this->request->property->company_id,
             'category' => 'maintenance_status',
             'title' => 'Status Perawatan',
             'message' => "Perawatan {$this->request->request_number} berubah menjadi: " . ($statusLabels[$this->request->status->value] ?? $this->request->status->value),

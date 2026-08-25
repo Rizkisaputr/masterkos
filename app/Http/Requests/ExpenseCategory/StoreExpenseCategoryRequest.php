@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\ExpenseCategory;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreExpenseCategoryRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool
     {
         return true;
@@ -16,7 +19,7 @@ class StoreExpenseCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => 'required|string|max:20|unique:expense_categories,code',
+            'code' => ['required','string','max:20',Rule::unique('expense_categories','code')->where('company_id',$this->currentCompanyId())],
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'is_active' => 'boolean',

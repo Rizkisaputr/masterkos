@@ -8,9 +8,11 @@ use App\Models\ExpenseCategory;
 
 class ExpenseCategoryService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+    private function query(){ return ExpenseCategory::query()->where('company_id',$this->companyContext->current()?->id??abort(403)); }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = ExpenseCategory::query();
+        $query = $this->query();
         if (!empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
                 $q->where('name', 'like', "%{$filters['search']}%")
@@ -25,29 +27,29 @@ class ExpenseCategoryService
 
     public function findById(int $id): ExpenseCategory
     {
-        return ExpenseCategory::findOrFail($id);
+        return $this->query()->findOrFail($id);
     }
 
     public function create(array $data): ExpenseCategory
     {
-        return ExpenseCategory::create($data);
+        $data['company_id']=$this->companyContext->current()?->id??abort(403); return ExpenseCategory::create($data);
     }
 
     public function update(int $id, array $data): ExpenseCategory
     {
-        $expenseCategory = ExpenseCategory::findOrFail($id);
+        $expenseCategory = $this->query()->findOrFail($id);
         $expenseCategory->update($data);
         return $expenseCategory->fresh();
     }
 
     public function delete(int $id): void
     {
-        $expenseCategory = ExpenseCategory::findOrFail($id);
+        $expenseCategory = $this->query()->findOrFail($id);
         $expenseCategory->delete();
     }
 
     public function getActiveList(): array
     {
-        return ExpenseCategory::where('is_active', true)->orderBy('name')->pluck('name', 'id')->toArray();
+        return $this->query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->toArray();
     }
 }

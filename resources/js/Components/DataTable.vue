@@ -90,7 +90,7 @@ function getSortIcon(key) {
                     {{ description }}
                 </p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
                 <slot name="header" />
             </div>
         </div>
@@ -100,7 +100,7 @@ function getSortIcon(key) {
             class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="flex items-center gap-2">
-                <div v-if="showSearch" class="relative">
+                <div v-if="showSearch" class="relative min-w-0 flex-1 sm:flex-none">
                     <Search
                         class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
                     />
@@ -111,12 +111,12 @@ function getSortIcon(key) {
                         "
                         type="text"
                         :placeholder="searchPlaceholder"
-                        class="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 py-2 pl-10 pr-3 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                        class="block min-h-11 w-full rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-3 text-base text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 sm:text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
                     />
                 </div>
                 <slot name="filters" />
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <button
                     v-if="showExport"
                     @click="$emit('export')"
@@ -131,10 +131,13 @@ function getSortIcon(key) {
 
         <!-- Table -->
         <div
-            class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm"
+            class="mobile-table-scroll overflow-x-auto overscroll-x-contain rounded-xl border border-gray-200 bg-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-gray-700 dark:bg-gray-800"
+            tabindex="0"
+            role="region"
+            aria-label="Tabel data, geser horizontal untuk melihat kolom lainnya"
         >
             <table
-                class="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+                class="min-w-[42rem] divide-y divide-gray-200 dark:divide-gray-700 sm:min-w-full"
             >
                 <thead class="bg-gray-50 dark:bg-gray-800/50">
                     <tr>
@@ -187,6 +190,7 @@ function getSortIcon(key) {
                             class="px-4 py-12"
                         >
                             <div class="flex items-center justify-center">
+                                <span class="sr-only" role="status">Memuat data...</span>
                                 <svg
                                     class="h-8 w-8 animate-spin text-primary-600"
                                     xmlns="http://www.w3.org/2000/svg"

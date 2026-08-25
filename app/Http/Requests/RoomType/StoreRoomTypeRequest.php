@@ -3,11 +3,15 @@
 namespace App\Http\Requests\RoomType;
 
 use App\Enums\BathroomType;
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class StoreRoomTypeRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
+
     public function authorize(): bool
     {
         return true;
@@ -16,7 +20,7 @@ class StoreRoomTypeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => 'required|string|max:20|unique:room_types,code',
+            'code' => ['required', 'string', 'max:20', Rule::unique('room_types', 'code')->where('company_id', $this->currentCompanyId())],
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'default_capacity' => 'nullable|integer|min:1|max:50',
@@ -32,7 +36,7 @@ class StoreRoomTypeRequest extends FormRequest
             'administration_fee' => 'nullable|numeric|min:0',
             'is_active' => 'boolean',
             'facilities' => 'nullable|array',
-            'facilities.*.id' => 'required|exists:facilities,id',
+            'facilities.*.id' => ['required', $this->currentCompanyFacilityRule()],
             'facilities.*.quantity' => 'nullable|integer|min:1',
             'facilities.*.notes' => 'nullable|string|max:255',
         ];

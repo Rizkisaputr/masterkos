@@ -8,15 +8,13 @@ use Tests\TestCase;
 
 class MeterReadingTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Concerns\SetsCompanyContext;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $user = User::factory()->create();
-        $user->assignRole('superadmin');
-        $this->actingAs($user);
+        $this->actingAsCompanySuperAdmin();
     }
 
     public function test_meter_reading_pages_can_be_opened(): void

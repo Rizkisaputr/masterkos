@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from "vue";
 import { Link, usePage, router } from "@inertiajs/vue3";
+import { useFeatures } from '@/Composables/useFeatures';
 import {
     LayoutDashboard,
     Building2,
@@ -15,6 +16,7 @@ import {
     X,
     LogOut,
     UserCircle,
+    ShieldCheck,
 } from "@lucide/vue";
 
 const props = defineProps({
@@ -29,23 +31,32 @@ const openMenus = ref({});
 
 const navigation = [
     {
+        name: "Platform",
+        icon: ShieldCheck,
+        children: [
+            { name: "Companies", href: "/platform/companies", platform: true },
+        ],
+    },
+    {
         name: "Dashboard",
         href: route("dashboard"),
         icon: LayoutDashboard,
         current: (r) => r?.current("dashboard"),
+        feature: 'dashboard',
+        hideForPlatformAdmin: true,
     },
     {
         name: "Master Data",
         icon: Building2,
         children: [
-            { name: "Lokasi Kos", href: "/properties", permission: null },
-            { name: "Bangunan", href: "/buildings", permission: null },
-            { name: "Lantai", href: "/floors", permission: null },
-            { name: "Tipe Kamar", href: "/room-types", permission: null },
-            { name: "Fasilitas", href: "/facilities", permission: null },
-            { name: "Kamar", href: "/rooms", permission: null },
-            { name: "Kategori Pengeluaran", href: "/expense-categories", permission: null },
-            { name: "Metode Pembayaran", href: "/payment-methods", permission: null },
+            { name: "Lokasi Kos", href: "/properties", feature: 'properties', permission: "view properties" },
+            { name: "Bangunan", href: "/buildings", feature: 'buildings', permission: "view buildings" },
+            { name: "Lantai", href: "/floors", feature: 'floors', permission: "view floors" },
+            { name: "Tipe Kamar", href: "/room-types", feature: 'room_types', permission: "view room types" },
+            { name: "Fasilitas", href: "/facilities", feature: 'facilities', permission: "view facilities" },
+            { name: "Kamar", href: "/rooms", feature: 'rooms', permission: "view rooms" },
+            { name: "Kategori Pengeluaran", href: "/expense-categories", feature: 'expense_categories', permission: "view expense categories" },
+            { name: "Metode Pembayaran", href: "/payment-methods", feature: 'payment_methods', permission: "view payment methods" },
         ],
     },
     {
@@ -55,34 +66,35 @@ const navigation = [
             {
                 name: "Calon Penghuni",
                 href: "/prospective-tenants",
-                permission: null,
+                feature: 'prospective_tenants',
+                permission: "view prospective tenants",
             },
-            { name: "Reservasi", href: "/reservations", permission: null },
-            { name: "Data Penghuni", href: "/tenants", permission: null },
-            { name: "Dokumen Penghuni", href: "/tenant-documents", permission: null },
+            { name: "Reservasi", href: "/reservations", feature: 'reservations', permission: "view reservations" },
+            { name: "Data Penghuni", href: "/tenants", feature: 'tenants', permission: "view tenants" },
+            { name: "Dokumen Penghuni", href: "/tenant-documents", feature: 'tenant_documents', permission: "view tenant documents" },
         ],
     },
     {
         name: "Sewa",
         icon: Key,
         children: [
-            { name: "Kontrak", href: "/rental-contracts", permission: null },
-            { name: "Check-In", href: "/check-ins", permission: null },
-            { name: "Check-Out", href: "/check-outs", permission: null },
-            { name: "Perpanjangan Sewa", href: "/contract-extensions", permission: null },
-            { name: "Pindah Kamar", href: "/room-transfers", permission: null },
+            { name: "Kontrak", href: "/rental-contracts", feature: 'rental_contracts', permission: "view contracts" },
+            { name: "Check-In", href: "/check-ins", feature: 'check_ins', permission: "view check-ins" },
+            { name: "Check-Out", href: "/check-outs", feature: 'check_outs', permission: "view check-outs" },
+            { name: "Perpanjangan Sewa", href: "/contract-extensions", feature: 'contract_extensions', permission: "view contract extensions" },
+            { name: "Pindah Kamar", href: "/room-transfers", feature: 'room_transfers', permission: "view room transfers" },
         ],
     },
     {
         name: "Keuangan",
         icon: Wallet,
         children: [
-            { name: "Tagihan", href: "/bills", permission: null },
-            { name: "Pembayaran", href: "/payments", permission: null },
-            { name: "Deposit", href: "/deposits", permission: null },
-            { name: "Pengeluaran", href: "/expenses", permission: null },
-            { name: "Meter Listrik & Air", href: "/meter-readings", permission: null },
-            { name: "Tunggakan", href: "/arrears", permission: null },
+            { name: "Tagihan", href: "/bills", feature: 'billing', permission: "view bills" },
+            { name: "Pembayaran", href: "/payments", feature: 'payments', permission: "view payments" },
+            { name: "Deposit", href: "/deposits", feature: 'deposits', permission: "view deposits" },
+            { name: "Pengeluaran", href: "/expenses", feature: 'expenses', permission: "view expenses" },
+            { name: "Meter Listrik & Air", href: "/meter-readings", feature: 'meter_readings', permission: "view meter readings" },
+            { name: "Tunggakan", href: "/arrears", feature: 'arrears', permission: "view bills" },
         ],
     },
     {
@@ -92,11 +104,12 @@ const navigation = [
             {
                 name: "Perawatan",
                 href: "/maintenance-requests",
-                permission: null,
+                feature: 'maintenance',
+                permission: "view maintenance",
             },
-            { name: "Inventaris", href: "/inventories", permission: null },
-            { name: "Pengumuman", href: "/announcements", permission: null },
-            { name: "Peraturan Kos", href: "/boarding-rules", permission: null },
+            { name: "Inventaris", href: "/inventories", feature: 'inventory', permission: "view inventories" },
+            { name: "Pengumuman", href: "/announcements", feature: 'announcements', permission: "view announcements" },
+            { name: "Peraturan Kos", href: "/boarding-rules", feature: 'boarding_rules', permission: "view boarding rules" },
         ],
     },
     {
@@ -106,40 +119,43 @@ const navigation = [
             {
                 name: "Tingkat Hunian",
                 href: "/reports/occupancy",
-                permission: null,
+                feature: 'occupancy_reports',
+                permission: "view reports",
             },
             {
                 name: "Laporan Keuangan",
                 href: "/reports/financial",
-                permission: null,
+                feature: 'financial_reports',
+                permission: "view reports",
             },
             {
                 name: "Laporan Penghuni",
                 href: "/reports/tenants",
-                permission: null,
+                feature: 'tenant_reports',
+                permission: "view reports",
             },
             {
                 name: "Laporan Perawatan",
                 href: "/reports/maintenance",
-                permission: null,
+                feature: 'maintenance_reports',
+                permission: "view reports",
             },
-            { name: "Laporan Pembayaran", href: "/reports/payments", permission: null },
-            { name: "Laporan Laba Rugi", href: "/reports/profit-loss", permission: null },
-            { name: "Laporan Inventaris", href: "/reports/inventory", permission: null },
+            { name: "Laporan Pembayaran", href: "/reports/payments", feature: 'payment_reports', permission: "view reports" },
+            { name: "Laporan Laba Rugi", href: "/reports/profit-loss", feature: 'financial_reports', permission: "view reports" },
+            { name: "Laporan Inventaris", href: "/reports/inventory", feature: 'inventory_reports', permission: "view reports" },
         ],
     },
     {
         name: "Pengaturan",
         icon: Settings,
         children: [
-            { name: "Profil Bisnis", href: "/settings/business-profile", permission: "edit settings" },
-            { name: "Pengguna", href: "/users", permission: "view users" },
-            { name: "Role & Permission", href: "/roles", permission: "view roles" },
-            { name: "Rekening Pembayaran", href: "/settings/payment-accounts", permission: "edit settings" },
-            { name: "Template Kontrak", href: "/settings/contract-template", permission: "edit settings" },
-            { name: "Pengaturan Denda", href: "/settings/late-fee", permission: "edit settings" },
-            { name: "Activity Log", href: "/activity-logs", permission: "view activity logs" },
-            { name: "Notifikasi", href: "/notifications", permission: "view notifications" },
+            { name: "Profil Bisnis", href: "/settings/business-profile", feature: 'company_profile', permission: "edit settings" },
+            { name: "Pengguna", href: "/users", feature: 'company_users', permission: "view users" },
+            { name: "Role & Permission", href: "/roles", feature: 'company_roles', permission: "view roles" },
+            { name: "Rekening Pembayaran", href: "/settings/payment-accounts", feature: 'payment_accounts', permission: "edit settings" },
+            { name: "Template Kontrak", href: "/settings/contract-template", feature: 'contract_templates', permission: "edit settings" },
+            { name: "Pengaturan Denda", href: "/settings/late-fee", feature: 'late_fee_settings', permission: "edit settings" },
+            { name: "Notifikasi", href: "/notifications", feature: 'notifications', permission: "view notifications" },
         ],
     },
 ];
@@ -161,11 +177,24 @@ function isChildActive(children) {
 }
 
 const permissions = computed(() => page.props.auth?.user?.all_permissions || []);
+const { hasFeature } = useFeatures();
 const userRole = computed(() => page.props.auth?.user?.roles?.[0] || "");
 
 function hasPermission(permission) {
     if (!permission) return true;
     return permissions.value.includes(permission);
+}
+
+function isVisible(item) {
+    if (item.platform) {
+        return page.props.auth?.user?.is_platform_super_admin === true;
+    }
+
+    if (item.hideForPlatformAdmin && page.props.auth?.user?.is_platform_super_admin === true) {
+        return false;
+    }
+
+    return hasFeature(item.feature) && hasPermission(item.permission);
 }
 </script>
 
@@ -175,6 +204,7 @@ function hasPermission(permission) {
             'fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-transform duration-300 lg:translate-x-0',
             open ? 'translate-x-0' : '-translate-x-full',
         ]"
+        aria-label="Navigasi utama"
     >
         <!-- Logo -->
         <div
@@ -195,18 +225,19 @@ function hasPermission(permission) {
             </Link>
             <button
                 @click="$emit('close')"
-                class="lg:hidden text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                class="flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 lg:hidden dark:text-gray-300 dark:hover:bg-gray-700"
+                aria-label="Tutup menu navigasi"
             >
                 <X class="h-5 w-5" />
             </button>
         </div>
 
         <!-- Navigation -->
-        <nav class="flex-1 overflow-y-auto px-4 py-4 space-y-1">
+        <nav class="sidebar-scroll flex-1 overflow-y-auto px-4 py-4 space-y-1">
             <template v-for="item in navigation" :key="item.name">
                 <!-- Single menu item -->
                 <Link
-                    v-if="!item.children && item.current(route()) !== undefined"
+                    v-if="!item.children && item.current(route()) !== undefined && isVisible(item)"
                     :href="item.href"
                     class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors"
                     :class="
@@ -226,7 +257,7 @@ function hasPermission(permission) {
                 <div
                     v-else-if="
                         item.children &&
-                        item.children.some((c) => hasPermission(c.permission))
+                        item.children.some((c) => isVisible(c))
                     "
                 >
                     <button
@@ -260,7 +291,7 @@ function hasPermission(permission) {
                             :key="child.name"
                         >
                             <Link
-                                v-if="hasPermission(child.permission)"
+                                v-if="isVisible(child)"
                                 :href="child.href"
                                 class="block px-3 py-2 text-sm rounded-lg transition-colors"
                                 :class="

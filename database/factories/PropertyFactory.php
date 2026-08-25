@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Company;
 use App\Models\Property;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,6 +19,7 @@ class PropertyFactory extends Factory
     public function definition(): array
     {
         return [
+            'company_id' => fn () => app(\App\Services\CompanyContext::class)->current()?->id ?? Company::factory(),
             'code' => fake()->unique()->regexify('KOS-[0-9]{3}'),
             'name' => fake()->company(),
             'slug' => fake()->slug(),

@@ -13,6 +13,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Redirect;
 use App\Models\RentalContract;
 use App\Enums\ContractStatus;
+use App\Services\RentalContractService;
 
 class CheckOutController extends Controller
 {
@@ -20,6 +21,7 @@ class CheckOutController extends Controller
         private CheckOutService $checkOutService,
         private TenantService $tenantService,
         private RoomService $roomService,
+        private RentalContractService $rentalContractService,
     ) {}
 
     public function index(Request $request)
@@ -35,13 +37,7 @@ class CheckOutController extends Controller
 
     public function create()
     {
-        $contracts = RentalContract::query()
-            ->whereIn('status', [ContractStatus::Active, ContractStatus::Expiring])
-            ->whereHas('checkIn')
-            ->whereDoesntHave('checkOut')
-            ->with(['tenant:id,name', 'room:id,code,name'])
-            ->orderBy('contract_number')
-            ->get(['id', 'contract_number', 'tenant_id', 'room_id']);
+        $contracts = $this->rentalContractService->getCheckOutCandidates();
 
         return Inertia::render('CheckOuts/Create', ['contracts' => $contracts]);
     }

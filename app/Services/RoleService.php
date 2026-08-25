@@ -10,9 +10,16 @@ use Illuminate\Support\Facades\DB;
 
 class RoleService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+
+    private function query()
+    {
+        return Role::query()->where('company_id', $this->companyContext->current()?->id ?? abort(403));
+    }
+
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = Role::query()->with('permissions')->withCount('users');
+        $query = $this->query()->with('permissions')->withCount('users');
 
         if (!empty($filters['search'])) {
             $query->where('name', 'like', "%{$filters['search']}%");
@@ -23,13 +30,13 @@ class RoleService
 
     public function findById(int $id): Role
     {
-        return Role::with('permissions')->findOrFail($id);
+        return $this->query()->with('permissions')->findOrFail($id);
     }
 
     public function create(array $data): Role
     {
         return DB::transaction(function () use ($data) {
-            $role = Role::create(['name' => $data['name'], 'guard_name' => 'web']);
+            $role = Role::create(['company_id' => $this->companyContext->current()?->id ?? abort(403), 'name' => $data['name'], 'guard_name' => 'web']);
 
             if (!empty($data['permissions'])) {
                 $role->syncPermissions($data['permissions']);
@@ -42,7 +49,7 @@ class RoleService
     public function update(int $id, array $data): Role
     {
         return DB::transaction(function () use ($id, $data) {
-            $role = Role::findOrFail($id);
+            $role = $this->query()->findOrFail($id);
 
             $role->update(['name' => $data['name']]);
 
@@ -56,7 +63,7 @@ class RoleService
 
     public function delete(int $id): void
     {
-        $role = Role::findOrFail($id);
+        $role = $this->query()->findOrFail($id);
 
         if ($role->name === 'superadmin') {
             throw new \RuntimeException('Role superadmin tidak dapat dihapus.');

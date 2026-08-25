@@ -13,6 +13,7 @@ class Announcement extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'company_id',
         'title',
         'content',
         'target_type',
@@ -26,6 +27,7 @@ class Announcement extends Model
         'is_active',
         'created_by',
     ];
+    public function company(){return $this->belongsTo(Company::class);}
 
     protected $casts = [
         'published_at' => 'datetime',

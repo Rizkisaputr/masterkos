@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests\Floor;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreFloorRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
+
     public function authorize(): bool
     {
         return true;
@@ -15,7 +18,7 @@ class StoreFloorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'building_id' => 'required|exists:buildings,id',
+            'building_id' => ['required', $this->currentCompanyBuildingRule()],
             'floor_number' => [
                 'required', 'integer', 'min:-5', 'max:200',
                 Rule::unique('floors', 'floor_number')->where('building_id', $this->input('building_id')),

@@ -8,9 +8,11 @@ use App\Models\PaymentMethod;
 
 class PaymentMethodService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+    private function query(){ return PaymentMethod::query()->where('company_id',$this->companyContext->current()?->id??abort(403)); }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = PaymentMethod::query();
+        $query = $this->query();
         if (!empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
                 $q->where('name', 'like', "%{$filters['search']}%")
@@ -25,29 +27,29 @@ class PaymentMethodService
 
     public function findById(int $id): PaymentMethod
     {
-        return PaymentMethod::findOrFail($id);
+        return $this->query()->findOrFail($id);
     }
 
     public function create(array $data): PaymentMethod
     {
-        return PaymentMethod::create($data);
+        $data['company_id']=$this->companyContext->current()?->id??abort(403); return PaymentMethod::create($data);
     }
 
     public function update(int $id, array $data): PaymentMethod
     {
-        $paymentMethod = PaymentMethod::findOrFail($id);
+        $paymentMethod = $this->query()->findOrFail($id);
         $paymentMethod->update($data);
         return $paymentMethod->fresh();
     }
 
     public function delete(int $id): void
     {
-        $paymentMethod = PaymentMethod::findOrFail($id);
+        $paymentMethod = $this->query()->findOrFail($id);
         $paymentMethod->delete();
     }
 
     public function getActiveList(): array
     {
-        return PaymentMethod::where('is_active', true)->orderBy('name')->pluck('name', 'id')->toArray();
+        return $this->query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->toArray();
     }
 }

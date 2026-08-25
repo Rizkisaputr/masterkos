@@ -12,6 +12,7 @@ class PaymentMethodFactory extends Factory
     public function definition(): array
     {
         return [
+            'company_id' => fn () => app(\App\Services\CompanyContext::class)->current()?->id ?? \App\Models\Company::factory(),
             'code' => 'PM-' . strtoupper(fake()->unique()->lexify('???')),
             'name' => fake()->randomElement(['Transfer Bank', 'Tunai', 'QRIS', 'Kartu Kredit']),
             'type' => fake()->randomElement(['bank_transfer', 'cash', 'qris', 'credit_card']),

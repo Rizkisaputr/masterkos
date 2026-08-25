@@ -22,6 +22,7 @@ class ContractExpiryNotification extends Notification
         $daysLeft = now()->diffInDays($this->contract->end_date, false);
 
         return [
+            'company_id' => $this->contract->property->company_id,
             'category' => 'contract_expiry',
             'title' => $daysLeft > 0 ? 'Kontrak Akan Berakhir' : 'Kontrak Sudah Berakhir',
             'message' => $daysLeft > 0

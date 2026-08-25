@@ -12,7 +12,7 @@ class UserSeeder extends Seeder
     {
         $owner = User::firstOrCreate(
             ['email' => 'owner@kosmanager.test'],
-            ['name' => 'Rizki (Owner)', 'phone' => '081234567890', 'password' => Hash::make('password'), 'is_active' => true]
+            ['name' => 'Jumono (Pemilik)', 'phone' => '081234567890', 'password' => Hash::make('password'), 'is_active' => true]
         );
         $owner->assignRole('owner');
 
@@ -26,7 +26,7 @@ class UserSeeder extends Seeder
             ['email' => 'admin@kosmanager.test'],
             ['name' => 'Admin Utama', 'phone' => '081234567892', 'password' => Hash::make('password'), 'is_active' => true]
         );
-        $admin1->assignRole('admin');
+        $admin1->syncRoles(['superadmin']);
 
         $admin2 = User::firstOrCreate(
             ['email' => 'finance@kosmanager.test'],

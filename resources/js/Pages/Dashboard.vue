@@ -36,7 +36,7 @@ const statCards = computed(() => [
 ]);
 
 const chartOptions = computed(() => ({
-    chart: { type: 'bar', height: 350, toolbar: { show: false } },
+    chart: { type: 'bar', height: 350, toolbar: { show: false }, parentHeightOffset: 0 },
     plotOptions: { bar: { horizontal: false, columnWidth: '55%', borderRadius: 4 } },
     dataLabels: { enabled: false },
     stroke: { show: true, width: 2, colors: ['transparent'] },
@@ -46,6 +46,7 @@ const chartOptions = computed(() => ({
     colors: ['#10B981', '#EF4444'],
     legend: { position: 'top' },
     tooltip: { y: { formatter: (v) => formatPrice(v) } },
+    responsive: [{ breakpoint: 640, options: { chart: { height: 280 }, legend: { position: 'bottom' }, xaxis: { labels: { rotate: -45, hideOverlappingLabels: true } } } }],
 }));
 
 const chartSeries = computed(() => [
@@ -90,10 +91,10 @@ const statusColor = (status) => {
             <!-- Charts -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card title="Pendapatan & Pengeluaran" description="6 bulan terakhir">
-                    <VueApexCharts :options="chartOptions" :series="chartSeries" type="bar" height="350" />
+                    <div class="min-w-0 overflow-hidden"><VueApexCharts width="100%" :options="chartOptions" :series="chartSeries" type="bar" height="350" /></div>
                 </Card>
                 <Card title="Status Kamar" description="Distribusi status kamar">
-                    <VueApexCharts :options="roomChartOptions" :series="roomChartSeries" type="donut" height="350" />
+                    <div class="min-w-0 overflow-hidden"><VueApexCharts width="100%" :options="roomChartOptions" :series="roomChartSeries" type="donut" height="350" /></div>
                 </Card>
             </div>
 

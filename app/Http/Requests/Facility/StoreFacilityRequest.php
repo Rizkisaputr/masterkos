@@ -3,11 +3,15 @@
 namespace App\Http\Requests\Facility;
 
 use App\Enums\FacilityType;
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class StoreFacilityRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
+
     public function authorize(): bool
     {
         return true;
@@ -16,7 +20,7 @@ class StoreFacilityRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => 'required|string|max:20|unique:facilities,code',
+            'code' => ['required', 'string', 'max:20', Rule::unique('facilities', 'code')->where('company_id', $this->currentCompanyId())],
             'name' => 'required|string|max:255',
             'facility_type' => ['required', new Enum(FacilityType::class)],
             'description' => 'nullable|string',

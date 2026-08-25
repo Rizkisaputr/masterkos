@@ -2,18 +2,20 @@
 
 namespace App\Http\Requests\CheckOut;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreCheckOutRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool { return true; }
     public function rules(): array
     {
         return [
             'rental_contract_id' => [
                 'required',
-                Rule::exists('rental_contracts', 'id')->whereIn('status', ['active', 'expiring']),
+                $this->currentCompanyContractRule()->whereIn('status', ['active', 'expiring']),
                 Rule::unique('check_outs', 'rental_contract_id'),
             ],
             'check_out_at' => 'required|date',

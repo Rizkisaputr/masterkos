@@ -29,14 +29,14 @@ class UserController extends Controller
         return Inertia::render('Users/Index', [
             'users' => $users,
             'filters' => $filters,
-            'roles' => Role::orderBy('name')->pluck('name'),
+            'roles' => Role::where('name', '!=', 'superadmin')->orderBy('name')->pluck('name'),
         ]);
     }
 
     public function create()
     {
         return Inertia::render('Users/Create', [
-            'roles' => Role::orderBy('name')->pluck('name'),
+            'roles' => Role::where('name', '!=', 'superadmin')->orderBy('name')->pluck('name'),
             'properties' => $this->userService->getActiveProperties(),
         ]);
     }
@@ -64,7 +64,7 @@ class UserController extends Controller
 
         return Inertia::render('Users/Edit', [
             'user' => $user,
-            'roles' => Role::orderBy('name')->pluck('name'),
+            'roles' => Role::where('name', '!=', 'superadmin')->orderBy('name')->pluck('name'),
             'properties' => $this->userService->getActiveProperties(),
         ]);
     }

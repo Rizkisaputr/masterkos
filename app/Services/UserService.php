@@ -6,14 +6,23 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\UserLocation;
+use App\Models\CompanyUser;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+
+    private function query()
+    {
+        $companyId = $this->companyContext->current()?->id ?? abort(403);
+        return User::query()->whereHas('companies', fn ($query) => $query->where('companies.id', $companyId)->where('company_users.status', 'active'));
+    }
+
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = User::query()->with('roles', 'locations.property');
+        $query = $this->query()->with('roles', 'locations.property');
 
         if (!empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
@@ -36,7 +45,7 @@ class UserService
 
     public function findById(int $id): User
     {
-        return User::with('roles', 'locations.property')->findOrFail($id);
+        return $this->query()->with('roles', 'locations.property')->findOrFail($id);
     }
 
     public function create(array $data): User
@@ -45,6 +54,12 @@ class UserService
             $data['password'] = Hash::make($data['password']);
 
             $user = User::create($data);
+            CompanyUser::create([
+                'company_id' => $this->companyContext->current()?->id ?? abort(403),
+                'user_id' => $user->id,
+                'membership_type' => 'customer',
+                'status' => 'active',
+            ]);
 
             if (!empty($data['role'])) {
                 $user->assignRole($data['role']);
@@ -66,7 +81,7 @@ class UserService
     public function update(int $id, array $data): User
     {
         return DB::transaction(function () use ($id, $data) {
-            $user = User::findOrFail($id);
+            $user = $this->query()->findOrFail($id);
 
             if (isset($data['password']) && !empty($data['password'])) {
                 $data['password'] = Hash::make($data['password']);
@@ -96,13 +111,13 @@ class UserService
 
     public function delete(int $id): void
     {
-        $user = User::findOrFail($id);
+        $user = $this->query()->findOrFail($id);
         $user->delete();
     }
 
     public function getActiveProperties(): array
     {
-        return \App\Models\Property::where('is_active', true)
+        return \App\Models\Property::where('company_id', $this->companyContext->current()?->id ?? abort(403))->where('is_active', true)
             ->orderBy('name')
             ->pluck('name', 'id')
             ->toArray();

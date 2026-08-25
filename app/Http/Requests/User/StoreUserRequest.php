@@ -22,9 +22,9 @@ class StoreUserRequest extends FormRequest
             'password' => ['required', 'string', 'min:8'],
             'phone' => ['nullable', 'string', 'max:20'],
             'is_active' => ['boolean'],
-            'role' => ['nullable', 'string', 'exists:roles,name'],
+            'role' => ['nullable', 'string', Rule::exists('roles', 'name')->where(fn ($query) => $query->where('name', '!=', 'superadmin'))],
             'locations' => ['nullable', 'array'],
-            'locations.*' => ['integer', 'exists:properties,id'],
+            'locations.*' => ['integer', Rule::exists('properties', 'id')->where('company_id', app(\App\Services\CompanyContext::class)->current()?->id ?? abort(403))],
         ];
     }
 

@@ -2,15 +2,17 @@
 
 namespace Database\Seeders;
 
+use App\Support\TenantPortalPermissions;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permissions = [
             // Properties
@@ -75,6 +77,10 @@ class RolePermissionSeeder extends Seeder
             'view notifications',
             // Settings
             'edit settings', 'view activity logs', 'delete activity logs',
+            // Platform administration (never assign to Company roles)
+            'manage platform companies',
+            // Tenant Portal (separate from Company admin CRUD)
+            ...TenantPortalPermissions::ALL,
         ];
 
         foreach ($permissions as $permission) {
@@ -82,13 +88,13 @@ class RolePermissionSeeder extends Seeder
         }
 
         // Create roles and assign permissions
-        $superadmin = Role::firstOrCreate(['name' => 'superadmin', 'guard_name' => 'web']);
-        $superadmin->givePermissionTo(Permission::all());
+        $superadmin = Role::firstOrCreate(['company_id' => null, 'name' => 'superadmin', 'guard_name' => 'web']);
+        $superadmin->syncPermissions(Permission::all());
 
-        $owner = Role::firstOrCreate(['name' => 'owner', 'guard_name' => 'web']);
-        $owner->givePermissionTo(Permission::all());
+        $owner = Role::firstOrCreate(['company_id' => null, 'name' => 'owner', 'guard_name' => 'web']);
+        $owner->syncPermissions(Permission::where('name', '!=', 'manage platform companies')->get());
 
-        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $admin = Role::firstOrCreate(['company_id' => null, 'name' => 'admin', 'guard_name' => 'web']);
         $admin->givePermissionTo([
             'create properties', 'edit properties', 'view properties',
             'create buildings', 'edit buildings', 'view buildings',
@@ -123,7 +129,7 @@ class RolePermissionSeeder extends Seeder
             'view activity logs',
         ]);
 
-        $branchManager = Role::firstOrCreate(['name' => 'branch_manager', 'guard_name' => 'web']);
+        $branchManager = Role::firstOrCreate(['company_id' => null, 'name' => 'branch_manager', 'guard_name' => 'web']);
         $branchManager->givePermissionTo([
             'view properties', 'view buildings', 'view floors',
             'view room types', 'view facilities',
@@ -146,7 +152,7 @@ class RolePermissionSeeder extends Seeder
             'view reports', 'export reports',
         ]);
 
-        $staff = Role::firstOrCreate(['name' => 'staff', 'guard_name' => 'web']);
+        $staff = Role::firstOrCreate(['company_id' => null, 'name' => 'staff', 'guard_name' => 'web']);
         $staff->givePermissionTo([
             'view properties', 'view buildings', 'view floors',
             'view room types', 'view facilities', 'view rooms',
@@ -165,15 +171,7 @@ class RolePermissionSeeder extends Seeder
             'view activity logs',
         ]);
 
-        $tenant = Role::firstOrCreate(['name' => 'tenant', 'guard_name' => 'web']);
-        $tenant->givePermissionTo([
-            'view properties', 'view rooms',
-            'view tenants', 'view contracts',
-            'view bills', 'create payments', 'view payments',
-            'view deposits',
-            'view announcements',
-            'view boarding rules',
-            'create maintenance', 'view maintenance',
-        ]);
+        $tenant = Role::firstOrCreate(['company_id' => null, 'name' => TenantPortalPermissions::ROLE, 'guard_name' => 'web']);
+        $tenant->syncPermissions(TenantPortalPermissions::ALL);
     }
 }

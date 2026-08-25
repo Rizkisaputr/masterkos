@@ -4,12 +4,15 @@ namespace App\Http\Requests\Room;
 
 use App\Enums\RoomCondition;
 use App\Enums\RoomStatus;
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class StoreRoomRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
+
     public function authorize(): bool
     {
         return true;
@@ -18,10 +21,10 @@ class StoreRoomRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'property_id' => 'required|exists:properties,id',
-            'building_id' => 'required|exists:buildings,id',
-            'floor_id' => 'required|exists:floors,id',
-            'room_type_id' => 'required|exists:room_types,id',
+            'property_id' => ['required', $this->currentCompanyPropertyRule()],
+            'building_id' => ['required', $this->currentCompanyBuildingRule(true)],
+            'floor_id' => ['required', $this->currentCompanyFloorRule(true)],
+            'room_type_id' => ['required', $this->currentCompanyRoomTypeRule()],
             'code' => [
                 'required', 'string', 'max:20',
                 Rule::unique('rooms', 'code')->where('property_id', $this->input('property_id')),

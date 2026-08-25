@@ -8,7 +8,7 @@ import Badge from '@/Components/Badge.vue';
 import Card from '@/Components/Card.vue';
 import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 
-const props = defineProps({ rentalContracts: Object, filters: Object });
+const props = defineProps({ rentalContracts: Object, filters: Object, incompleteBillingScheduleCount: Number });
 const deleteId = ref(null);
 const showDeleteModal = ref(false);
 const searchValue = ref(props.filters?.search || '');
@@ -45,6 +45,10 @@ function handleSort(field, direction) { router.get(route('rental-contracts.index
 
 <template>
     <DashboardLayout title="Kontrak Sewa">
+        <div v-if="incompleteBillingScheduleCount" class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+            <span class="font-semibold">{{ incompleteBillingScheduleCount }} kontrak aktif belum memiliki jadwal tagihan lengkap.</span>
+            <Link :href="route('rental-contracts.index', {billing_schedule: 'incomplete'})" class="ml-2 underline">Tinjau kontrak</Link>
+        </div>
         <Card>
             <DataTable title="Data Kontrak Sewa" description="Kelola kontrak sewa penghuni" :columns="columns" :rows="rows" :meta="meta" :search-value="searchValue" @update:search-value="handleSearch" @page-change="handlePageChange" @sort="handleSort" empty-title="Belum ada kontrak sewa" empty-description="Tambahkan kontrak sewa baru.">
                 <template #header>

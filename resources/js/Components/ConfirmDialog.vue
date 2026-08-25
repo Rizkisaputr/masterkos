@@ -57,10 +57,10 @@ const buttonClasses = {
         </div>
 
         <template #footer>
-            <div class="flex justify-end gap-3">
+            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <button
                     @click="$emit('cancel')"
-                    class="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
+                    class="min-h-11 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
                     :disabled="loading"
                 >
                     {{ cancelText }}
@@ -68,7 +68,7 @@ const buttonClasses = {
                 <button
                     @click="$emit('confirm')"
                     :class="buttonClasses[variant] || buttonClasses.danger"
-                    class="rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50"
+                    class="min-h-11 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     :disabled="loading"
                 >
                     {{ loading ? 'Memproses...' : confirmText }}

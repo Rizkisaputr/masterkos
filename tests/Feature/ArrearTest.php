@@ -8,15 +8,13 @@ use Tests\TestCase;
 
 class ArrearTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Concerns\SetsCompanyContext;
 
     public function test_arrear_page_can_be_opened(): void
     {
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $user = User::factory()->create();
-        $user->assignRole('superadmin');
-
-        $this->actingAs($user)->get(route('arrears.index'))
+        $this->actingAsCompanySuperAdmin();
+        $this->get(route('arrears.index'))
             ->assertSuccessful()
             ->assertInertia(fn ($page) => $page->component('Arrears/Index')->has('arrears')->has('summary'));
     }

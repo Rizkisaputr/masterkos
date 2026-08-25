@@ -22,6 +22,7 @@ class BillReminderNotification extends Notification
         $daysLeft = now()->diffInDays($this->bill->due_date, false);
 
         return [
+            'company_id' => $this->bill->property->company_id,
             'category' => 'bill_reminder',
             'title' => 'Tagihan Jatuh Tempo',
             'message' => $daysLeft > 0

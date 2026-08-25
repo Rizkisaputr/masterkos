@@ -10,9 +10,15 @@ use Illuminate\Support\Facades\DB;
 
 class ContractExtensionService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+    private function query()
+    {
+        $companyId = $this->companyContext->current()?->id ?? abort(403);
+        return ContractExtension::query()->whereHas('rentalContract.property', fn ($q) => $q->where('company_id', $companyId));
+    }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = ContractExtension::query()->with([
+        $query = $this->query()->with([
             'rentalContract:id,contract_number,tenant_id,room_id',
             'rentalContract.tenant:id,name',
             'rentalContract.room:id,name',
@@ -40,7 +46,7 @@ class ContractExtensionService
 
     public function findById(int $id): ContractExtension
     {
-        return ContractExtension::with([
+        return $this->query()->with([
             'rentalContract.tenant',
             'rentalContract.room',
             'rentalContract.property',
@@ -51,7 +57,7 @@ class ContractExtensionService
 
     public function getByContract(int $contractId)
     {
-        return ContractExtension::where('rental_contract_id', $contractId)
+        return $this->query()->where('rental_contract_id', $contractId)
             ->with('createdBy:id,name')
             ->latest()
             ->get();
@@ -60,7 +66,8 @@ class ContractExtensionService
     public function create(array $data): ContractExtension
     {
         return DB::transaction(function () use ($data) {
-            $contract = RentalContract::findOrFail($data['rental_contract_id']);
+            $companyId = $this->companyContext->current()?->id ?? abort(403);
+            $contract = RentalContract::whereHas('property', fn ($q) => $q->where('company_id', $companyId))->findOrFail($data['rental_contract_id']);
 
             if (!in_array($contract->status, [ContractStatus::Active, ContractStatus::Expiring])) {
                 throw new \InvalidArgumentException('Hanya kontrak aktif atau expiring yang dapat diperpanjang.');
@@ -96,7 +103,7 @@ class ContractExtensionService
     public function update(int $id, array $data): ContractExtension
     {
         return DB::transaction(function () use ($id, $data) {
-            $extension = ContractExtension::findOrFail($id);
+            $extension = $this->query()->findOrFail($id);
 
             if ($extension->status !== ContractExtensionStatus::Pending) {
                 throw new \InvalidArgumentException('Hanya perpanjangan dengan status pending yang dapat diubah.');
@@ -110,7 +117,7 @@ class ContractExtensionService
     public function approve(int $id): ContractExtension
     {
         return DB::transaction(function () use ($id) {
-            $extension = ContractExtension::findOrFail($id);
+            $extension = $this->query()->findOrFail($id);
 
             if ($extension->status !== ContractExtensionStatus::Pending) {
                 throw new \InvalidArgumentException('Hanya perpanjangan dengan status pending yang dapat disetujui.');
@@ -135,7 +142,7 @@ class ContractExtensionService
     public function reject(int $id): ContractExtension
     {
         return DB::transaction(function () use ($id) {
-            $extension = ContractExtension::findOrFail($id);
+            $extension = $this->query()->findOrFail($id);
 
             if ($extension->status !== ContractExtensionStatus::Pending) {
                 throw new \InvalidArgumentException('Hanya perpanjangan dengan status pending yang dapat ditolak.');
@@ -153,7 +160,7 @@ class ContractExtensionService
     public function cancel(int $id): ContractExtension
     {
         return DB::transaction(function () use ($id) {
-            $extension = ContractExtension::findOrFail($id);
+            $extension = $this->query()->findOrFail($id);
 
             if ($extension->status !== ContractExtensionStatus::Pending) {
                 throw new \InvalidArgumentException('Hanya perpanjangan dengan status pending yang dapat dibatalkan.');
@@ -170,7 +177,7 @@ class ContractExtensionService
 
     public function delete(int $id): void
     {
-        $extension = ContractExtension::findOrFail($id);
+        $extension = $this->query()->findOrFail($id);
         $extension->delete();
     }
 

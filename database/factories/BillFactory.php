@@ -10,6 +10,13 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class BillFactory extends Factory
 {
+    public function configure(): static
+    {
+        return $this->afterMaking(function (Bill $bill) {
+            $contract = \App\Models\RentalContract::find($bill->rental_contract_id);
+            if ($contract) { $bill->tenant_id=$contract->tenant_id; $bill->property_id=$contract->property_id; $bill->room_id=$contract->room_id; }
+        });
+    }
     /**
      * Define the model's default state.
      *

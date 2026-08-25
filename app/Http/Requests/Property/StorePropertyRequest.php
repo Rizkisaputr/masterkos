@@ -2,10 +2,14 @@
 
 namespace App\Http\Requests\Property;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePropertyRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
+
     public function authorize(): bool
     {
         return true;
@@ -14,7 +18,7 @@ class StorePropertyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => 'required|string|max:20|unique:properties,code',
+            'code' => ['required', 'string', 'max:20', Rule::unique('properties', 'code')->where('company_id', $this->currentCompanyId())],
             'name' => 'required|string|max:255',
             'address' => 'nullable|string|max:500',
             'province' => 'nullable|string|max:100',

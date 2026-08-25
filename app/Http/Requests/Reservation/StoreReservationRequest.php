@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Reservation;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use App\Enums\RentalCycle;
 use App\Enums\ReservationStatus;
 use Illuminate\Foundation\Http\FormRequest;
@@ -10,16 +11,16 @@ use Illuminate\Validation\Rule;
 
 class StoreReservationRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool { return true; }
     public function rules(): array
     {
         return [
-            'prospective_tenant_id' => 'required|exists:prospective_tenants,id',
-            'property_id' => 'required|exists:properties,id',
+            'prospective_tenant_id' => ['required', $this->currentCompanyProspectiveTenantRule('property_id')],
+            'property_id' => ['required', $this->currentCompanyPropertyRule()],
             'room_id' => [
                 'required',
-                Rule::exists('rooms', 'id')
-                    ->where('property_id', $this->input('property_id'))
+                $this->currentCompanyRoomRule('property_id')
                     ->where('status', 'available'),
             ],
             'planned_check_in_date' => 'required|date',

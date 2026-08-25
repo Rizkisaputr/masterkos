@@ -17,15 +17,13 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 class TenantManagementTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Concerns\SetsCompanyContext;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $user = User::factory()->create();
-        $user->assignRole('superadmin');
-        $this->actingAs($user);
+        $this->actingAsCompanySuperAdmin();
     }
 
     public function test_prospective_tenant_can_be_created(): void
@@ -40,9 +38,11 @@ class TenantManagementTest extends TestCase
     {
         $property = Property::factory()->create();
         $room = Room::factory()->create(['property_id' => $property->id, 'status' => 'available']);
+        $prospect = ProspectiveTenant::factory()->create(['property_id' => $property->id]);
         $data = Reservation::factory()->make([
             'property_id' => $property->id,
             'room_id' => $room->id,
+            'prospective_tenant_id' => $prospect->id,
         ])->toArray();
         $response = $this->post(route('reservations.store'), $data);
         $response->assertRedirect(route('reservations.index'));
@@ -53,9 +53,18 @@ class TenantManagementTest extends TestCase
 
     public function test_tenant_can_be_created(): void
     {
-        $data = Tenant::factory()->make()->toArray();
+        $property = Property::factory()->create();
+        $room = Room::factory()->create(['property_id' => $property->id, 'status' => 'available']);
+        $data = Tenant::factory()->make([
+            'historical_move_in_date_precision' => 'unknown',
+            'historical_move_in_date' => null,
+        ])->toArray() + ['property_id' => $property->id, 'room_id' => $room->id];
         $response = $this->post(route('tenants.store'), $data);
-        $response->assertRedirect(route('tenants.index'));
+        $tenant = Tenant::query()->firstOrFail();
+        $response->assertRedirect(route('rental-contracts.create', [
+            'tenant_id' => $tenant->id, 'property_id' => $property->id,
+            'room_id' => $room->id, 'onboarding' => 1,
+        ]));
         $this->assertDatabaseCount('tenants', 1);
     }
 

@@ -7,6 +7,7 @@ import DataTable from '@/Components/DataTable.vue';
 import Badge from '@/Components/Badge.vue';
 import Card from '@/Components/Card.vue';
 import ConfirmDialog from '@/Components/ConfirmDialog.vue';
+import { formatDateTime } from '@/Utils/date';
 
 const props = defineProps({ maintenanceRequests: Object, filters: Object, properties: Array, stats: Object });
 const deleteId = ref(null);
@@ -23,7 +24,7 @@ const columns = [
 ];
 const meta = computed(() => { if (!props.maintenanceRequests?.data) return null; const { data: _, ...rest } = props.maintenanceRequests; return rest; });
 const rows = computed(() => (props.maintenanceRequests?.data || []).map(m => ({
-    id: m.id, request_number: m.request_number || '-', title: m.title, property_name: m.property?.name || '-', priority: m.priority, priority_label: m.priority || '-', status: m.status, status_label: m.status || '-', reported_at: m.reported_at || '-',
+    id: m.id, request_number: m.request_number || '-', title: m.title, property_name: m.property?.name || '-', priority: m.priority, priority_label: m.priority || '-', status: m.status, status_label: m.status || '-', reported_at: formatDateTime(m.reported_at),
 })));
 
 function confirmDelete(id) { deleteId.value = id; showDeleteModal.value = true; }

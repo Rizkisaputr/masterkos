@@ -19,7 +19,7 @@ class UpdateRoleRequest extends FormRequest
         $id = $this->route('id');
 
         return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('roles', 'name')->ignore($id)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('roles', 'name')->where('company_id', app(\App\Services\CompanyContext::class)->current()?->id ?? abort(403))->ignore($id), Rule::notIn(['superadmin'])],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', 'exists:permissions,name'],
         ];

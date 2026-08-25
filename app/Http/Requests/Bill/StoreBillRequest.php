@@ -2,29 +2,26 @@
 
 namespace App\Http\Requests\Bill;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreBillRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool { return true; }
 
     public function rules(): array
     {
         return [
-            'tenant_id' => 'required|exists:tenants,id',
-            'rental_contract_id' => 'required|exists:rental_contracts,id',
-            'property_id' => 'required|exists:properties,id',
-            'room_id' => 'required|exists:rooms,id',
-            'billing_period_start' => 'required|date',
-            'billing_period_end' => [
-                'required', 'date', 'after_or_equal:billing_period_start',
-                Rule::unique('bills', 'billing_period_end')
-                    ->where('rental_contract_id', $this->input('rental_contract_id'))
-                    ->where('billing_period_start', $this->input('billing_period_start')),
-            ],
-            'bill_date' => 'required|date',
-            'due_date' => 'required|date|after_or_equal:bill_date',
+            'tenant_id' => ['required', $this->currentCompanyTenantRule()],
+            'rental_contract_id' => 'prohibited',
+            'property_id' => 'prohibited',
+            'room_id' => 'prohibited',
+            'billing_period_start' => 'prohibited',
+            'billing_period_end' => 'prohibited',
+            'bill_date' => 'prohibited',
+            'due_date' => 'prohibited',
             'subtotal' => 'required|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
             'late_fee' => 'nullable|numeric|min:0',

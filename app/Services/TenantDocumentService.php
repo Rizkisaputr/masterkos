@@ -8,9 +8,16 @@ use Illuminate\Support\Facades\Storage;
 
 class TenantDocumentService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+
+    private function query()
+    {
+        $companyId = $this->companyContext->current()?->id ?? abort(403);
+        return TenantDocument::query()->whereHas('tenant', fn ($q) => $q->where('company_id', $companyId));
+    }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = TenantDocument::query()->with('tenant:id,name,tenant_number');
+        $query = $this->query()->with('tenant:id,name,tenant_number');
 
         if (!empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
@@ -36,21 +43,23 @@ class TenantDocumentService
 
     public function findById(int $id): TenantDocument
     {
-        return TenantDocument::with('tenant')->findOrFail($id);
+        return $this->query()->with('tenant')->findOrFail($id);
     }
 
     public function create(array $data): TenantDocument
     {
+        $companyId = $this->companyContext->current()?->id ?? abort(403);
+        Tenant::where('company_id', $companyId)->findOrFail($data['tenant_id']);
         return TenantDocument::create($data);
     }
 
     public function update(int $id, array $data): TenantDocument
     {
-        $document = TenantDocument::findOrFail($id);
+        $document = $this->query()->findOrFail($id);
 
         if (!empty($data['delete_file'])) {
             if ($document->file_path) {
-                Storage::disk('public')->delete($document->file_path);
+                Storage::disk('local')->delete($document->file_path);
             }
             $data['file_path'] = null;
         }
@@ -61,10 +70,10 @@ class TenantDocumentService
 
     public function delete(int $id): void
     {
-        $document = TenantDocument::findOrFail($id);
+        $document = $this->query()->findOrFail($id);
 
         if ($document->file_path) {
-            Storage::disk('public')->delete($document->file_path);
+            Storage::disk('local')->delete($document->file_path);
         }
 
         $document->delete();
@@ -72,7 +81,7 @@ class TenantDocumentService
 
     public function getByTenant(int $tenantId)
     {
-        return TenantDocument::where('tenant_id', $tenantId)->latest()->get();
+        return $this->query()->where('tenant_id', $tenantId)->latest()->get();
     }
 
     public function getDocumentTypes(): array

@@ -30,12 +30,7 @@ class DepositController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Deposits/Create', [
-            'tenants' => Tenant::select('id', 'name')->get(),
-            'contracts' => RentalContract::select('id', 'contract_number')->get(),
-            'rooms' => Room::select('id', 'name')->get(),
-            'paymentMethods' => PaymentMethod::where('is_active', true)->select('id', 'name')->get(),
-        ]);
+        return Inertia::render('Deposits/Create', $this->depositService->getOptions());
     }
 
     public function store(StoreDepositRequest $request): RedirectResponse
@@ -56,10 +51,7 @@ class DepositController extends Controller
         $deposit = $this->depositService->findById($id);
         return Inertia::render('Deposits/Edit', [
             'deposit' => $deposit,
-            'tenants' => Tenant::select('id', 'name')->get(),
-            'contracts' => RentalContract::select('id', 'contract_number')->get(),
-            'rooms' => Room::select('id', 'name')->get(),
-            'paymentMethods' => PaymentMethod::where('is_active', true)->select('id', 'name')->get(),
+            ...$this->depositService->getOptions(),
         ]);
     }
 

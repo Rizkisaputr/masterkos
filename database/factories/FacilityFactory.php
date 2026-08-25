@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Company;
 use App\Models\Facility;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,6 +21,7 @@ class FacilityFactory extends Factory
         $types = ['room', 'public', 'service'];
 
         return [
+            'company_id' => fn () => app(\App\Services\CompanyContext::class)->current()?->id ?? Company::factory(),
             'code' => fake()->unique()->regexify('FAC-[0-9]{3}'),
             'name' => fake()->word(),
             'facility_type' => fake()->randomElement($types),

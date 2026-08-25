@@ -13,9 +13,15 @@ use Illuminate\Validation\ValidationException;
 
 class CheckOutService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+    private function query()
+    {
+        $companyId = $this->companyContext->current()?->id ?? abort(403);
+        return CheckOut::query()->whereHas('rentalContract.property', fn ($q) => $q->where('company_id', $companyId));
+    }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = CheckOut::query()->with(['tenant:id,name', 'room:id,code,name', 'rentalContract:id,contract_number', 'handledBy:id,name']);
+        $query = $this->query()->with(['tenant:id,name', 'room:id,code,name', 'rentalContract:id,contract_number', 'handledBy:id,name']);
         if (!empty($filters['search'])) {
             $query->whereHas('tenant', fn($q) => $q->where('name', 'like', "%{$filters['search']}%"));
         }
@@ -24,13 +30,14 @@ class CheckOutService
 
     public function findById(int $id): CheckOut
     {
-        return CheckOut::with(['tenant', 'room', 'rentalContract', 'handledBy', 'checkOutItems'])->findOrFail($id);
+        return $this->query()->with(['tenant', 'room', 'rentalContract', 'handledBy', 'checkOutItems'])->findOrFail($id);
     }
 
     public function create(array $data): CheckOut
     {
         return DB::transaction(function () use ($data) {
-            $contract = RentalContract::query()->lockForUpdate()->findOrFail($data['rental_contract_id']);
+            $companyId = $this->companyContext->current()?->id ?? abort(403);
+            $contract = RentalContract::query()->whereHas('property', fn ($q) => $q->where('company_id', $companyId))->lockForUpdate()->findOrFail($data['rental_contract_id']);
 
             if (!in_array($contract->status, [ContractStatus::Active, ContractStatus::Expiring], true)
                 || !$contract->checkIn()->exists()
@@ -53,13 +60,13 @@ class CheckOutService
 
     public function update(int $id, array $data): CheckOut
     {
-        $checkOut = CheckOut::findOrFail($id);
+        $checkOut = $this->query()->findOrFail($id);
         $checkOut->update($data);
         return $checkOut->fresh();
     }
 
     public function delete(int $id): void
     {
-        CheckOut::findOrFail($id)->delete();
+        $this->query()->findOrFail($id)->delete();
     }
 }

@@ -10,9 +10,15 @@ use Illuminate\Validation\ValidationException;
 
 class ReservationService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+    private function query()
+    {
+        $companyId = $this->companyContext->current()?->id ?? abort(403);
+        return Reservation::query()->whereHas('property', fn ($q) => $q->where('company_id', $companyId));
+    }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = Reservation::query()->with([
+        $query = $this->query()->with([
             'prospectiveTenant:id,name', 'property:id,name', 'room:id,code,name', 'createdBy:id,name'
         ]);
         if (!empty($filters['search'])) {
@@ -31,13 +37,14 @@ class ReservationService
 
     public function findById(int $id): Reservation
     {
-        return Reservation::with(['prospectiveTenant', 'property', 'room', 'createdBy', 'rentalContract'])->findOrFail($id);
+        return $this->query()->with(['prospectiveTenant', 'property', 'room', 'createdBy', 'rentalContract'])->findOrFail($id);
     }
 
     public function create(array $data): Reservation
     {
         return DB::transaction(function () use ($data) {
-            $room = Room::query()->lockForUpdate()->findOrFail($data['room_id']);
+            $companyId = $this->companyContext->current()?->id ?? abort(403);
+            $room = Room::query()->whereHas('property', fn ($q) => $q->where('company_id', $companyId))->lockForUpdate()->findOrFail($data['room_id']);
 
             if ($room->status !== RoomStatus::Available || $room->property_id !== (int) $data['property_id']) {
                 throw ValidationException::withMessages(['room_id' => 'Kamar tidak lagi tersedia.']);
@@ -54,13 +61,13 @@ class ReservationService
 
     public function update(int $id, array $data): Reservation
     {
-        $reservation = Reservation::findOrFail($id);
+        $reservation = $this->query()->findOrFail($id);
         $reservation->update($data);
         return $reservation->fresh();
     }
 
     public function delete(int $id): void
     {
-        Reservation::findOrFail($id)->delete();
+        $this->query()->findOrFail($id)->delete();
     }
 }

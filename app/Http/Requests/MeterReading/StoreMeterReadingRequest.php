@@ -2,20 +2,22 @@
 
 namespace App\Http\Requests\MeterReading;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use App\Enums\ReadingType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreMeterReadingRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool { return true; }
 
     public function rules(): array
     {
         return [
-            'property_id' => ['required', 'exists:properties,id'],
-            'room_id' => ['required', 'exists:rooms,id'],
-            'tenant_id' => ['required', 'exists:tenants,id'],
+            'property_id' => ['required', $this->currentCompanyPropertyRule()],
+            'room_id' => ['required', $this->currentCompanyRoomRule('property_id')],
+            'tenant_id' => ['required', $this->currentCompanyTenantRule()],
             'reading_type' => ['required', Rule::enum(ReadingType::class)],
             'period' => ['required', 'date_format:Y-m', Rule::unique('meter_readings')->where(fn ($query) => $query->where('room_id', $this->room_id)->where('reading_type', $this->reading_type))],
             'previous_reading' => ['required', 'numeric', 'min:0'],

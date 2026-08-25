@@ -24,18 +24,13 @@ class ExpenseController extends Controller
         return Inertia::render('Expenses/Index', [
             'expenses' => $this->expenseService->getAll($filters),
             'filters' => $filters,
-            'properties' => Property::select('id', 'name')->get(),
-            'categories' => ExpenseCategory::select('id', 'name')->get(),
+            ...$this->expenseService->getOptions(),
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('Expenses/Create', [
-            'properties' => Property::select('id', 'name')->get(),
-            'categories' => ExpenseCategory::select('id', 'name')->get(),
-            'paymentMethods' => PaymentMethod::where('is_active', true)->select('id', 'name')->get(),
-        ]);
+        return Inertia::render('Expenses/Create', $this->expenseService->getOptions());
     }
 
     public function store(StoreExpenseRequest $request): RedirectResponse
@@ -56,9 +51,7 @@ class ExpenseController extends Controller
         $expense = $this->expenseService->findById($id);
         return Inertia::render('Expenses/Edit', [
             'expense' => $expense,
-            'properties' => Property::select('id', 'name')->get(),
-            'categories' => ExpenseCategory::select('id', 'name')->get(),
-            'paymentMethods' => PaymentMethod::where('is_active', true)->select('id', 'name')->get(),
+            ...$this->expenseService->getOptions(),
         ]);
     }
 

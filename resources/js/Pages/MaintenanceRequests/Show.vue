@@ -1,4 +1,5 @@
 <script setup>
+import { formatDateTime } from '@/Utils/date';
 import { Link, router } from '@inertiajs/vue3';
 import { ArrowLeft, Pencil, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
@@ -38,15 +39,15 @@ const formatPrice = (val) => val ? new Intl.NumberFormat('id-ID', { style: 'curr
                         <div><dt class="text-sm text-gray-500 dark:text-gray-400">Penghuni</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ maintenanceRequest.tenant?.name || '-' }}</dd></div>
                         <div><dt class="text-sm text-gray-500 dark:text-gray-400">Prioritas</dt><dd><Badge :type="maintenanceRequest.priority" /></dd></div>
                         <div><dt class="text-sm text-gray-500 dark:text-gray-400">Status</dt><dd><Badge :type="maintenanceRequest.status" /></dd></div>
-                        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Dilaporkan</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ maintenanceRequest.reported_at || '-' }}</dd></div>
+                        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Dilaporkan</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ formatDateTime(maintenanceRequest.reported_at) }}</dd></div>
                         <div><dt class="text-sm text-gray-500 dark:text-gray-400">Ditugaskan Ke</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ maintenanceRequest.assigned_to_name || maintenanceRequest.assigned_to?.name || '-' }}</dd></div>
                     </dl>
                 </Card>
                 <Card title="Detail Perbaikan">
                     <dl class="space-y-4">
-                        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Jadwal</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ maintenanceRequest.scheduled_at || '-' }}</dd></div>
-                        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Mulai</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ maintenanceRequest.started_at || '-' }}</dd></div>
-                        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Selesai</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ maintenanceRequest.completed_at || '-' }}</dd></div>
+                        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Jadwal</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ formatDateTime(maintenanceRequest.scheduled_at) }}</dd></div>
+                        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Mulai</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ formatDateTime(maintenanceRequest.started_at) }}</dd></div>
+                        <div><dt class="text-sm text-gray-500 dark:text-gray-400">Selesai</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ formatDateTime(maintenanceRequest.completed_at) }}</dd></div>
                         <div><dt class="text-sm text-gray-500 dark:text-gray-400">Estimasi Biaya</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ formatPrice(maintenanceRequest.estimated_cost) }}</dd></div>
                         <div><dt class="text-sm text-gray-500 dark:text-gray-400">Biaya Aktual</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ formatPrice(maintenanceRequest.actual_cost) }}</dd></div>
                         <div><dt class="text-sm text-gray-500 dark:text-gray-400">Resolusi</dt><dd class="text-sm font-medium text-gray-900 dark:text-white">{{ maintenanceRequest.resolution || '-' }}</dd></div>

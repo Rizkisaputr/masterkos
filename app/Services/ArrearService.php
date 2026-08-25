@@ -7,9 +7,11 @@ use App\Models\Bill;
 
 class ArrearService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+    private function query(){ $id=$this->companyContext->current()?->id??abort(403); return Bill::query()->whereHas('property',fn($q)=>$q->where('company_id',$id)); }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        return Bill::query()
+        return $this->query()
             ->with(['tenant:id,name,tenant_number', 'property:id,name', 'room:id,name,code'])
             ->whereIn('status', [BillStatus::Unpaid, BillStatus::Partial, BillStatus::Overdue])
             ->where('remaining_amount', '>', 0)
@@ -26,7 +28,7 @@ class ArrearService
 
     public function summary(): array
     {
-        $query = Bill::query()
+        $query = $this->query()
             ->whereIn('status', [BillStatus::Unpaid, BillStatus::Partial, BillStatus::Overdue])
             ->where('remaining_amount', '>', 0)
             ->whereDate('due_date', '<', today());

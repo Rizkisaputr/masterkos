@@ -8,8 +8,7 @@ use App\Http\Requests\Reservation\UpdateReservationRequest;
 use App\Services\ReservationService;
 use App\Services\PropertyService;
 use App\Services\RoomService;
-use App\Models\ProspectiveTenant;
-use App\Models\Room;
+use App\Services\ProspectiveTenantService;
 use App\Enums\RoomStatus;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,6 +20,7 @@ class ReservationController extends Controller
         private ReservationService $reservationService,
         private PropertyService $propertyService,
         private RoomService $roomService,
+        private ProspectiveTenantService $prospectiveTenantService,
     ) {}
 
     public function index(Request $request)
@@ -42,8 +42,8 @@ class ReservationController extends Controller
 
         return Inertia::render('Reservations/Create', [
             'properties' => $properties,
-            'prospectiveTenants' => ProspectiveTenant::query()->orderBy('name')->get(['id', 'name', 'property_id']),
-            'rooms' => Room::query()->where('status', RoomStatus::Available)->orderBy('code')->get(['id', 'property_id', 'code', 'name']),
+            'prospectiveTenants' => $this->prospectiveTenantService->getActiveList(),
+            'rooms' => $this->roomService->getAvailableForSelect(),
         ]);
     }
 

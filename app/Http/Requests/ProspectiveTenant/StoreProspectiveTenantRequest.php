@@ -2,18 +2,20 @@
 
 namespace App\Http\Requests\ProspectiveTenant;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use App\Enums\ProspectStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
 class StoreProspectiveTenantRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool { return true; }
     public function rules(): array
     {
         return [
-            'property_id' => 'required|exists:properties,id',
-            'room_type_id' => 'nullable|exists:room_types,id',
+            'property_id' => ['required', $this->currentCompanyPropertyRule()],
+            'room_type_id' => ['nullable', $this->currentCompanyRoomTypeRule()],
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:20',
             'email' => 'nullable|email|max:255',

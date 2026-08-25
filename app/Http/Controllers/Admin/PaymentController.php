@@ -5,10 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Payment\StorePaymentRequest;
 use App\Http\Requests\Payment\UpdatePaymentRequest;
-use App\Models\Bill;
-use App\Models\Tenant;
-use App\Models\PaymentMethod;
 use App\Services\PaymentService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -29,11 +27,12 @@ class PaymentController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Payments/Create', [
-            'bills' => Bill::select('id', 'bill_number')->unpaid()->get(),
-            'tenants' => Tenant::select('id', 'name')->get(),
-            'paymentMethods' => PaymentMethod::where('is_active', true)->select('id', 'name')->get(),
-        ]);
+        return Inertia::render('Payments/Create', $this->paymentService->getOptions());
+    }
+
+    public function tenantContext(int $tenant): JsonResponse
+    {
+        return response()->json($this->paymentService->resolveTenantContext($tenant));
     }
 
     public function store(StorePaymentRequest $request): RedirectResponse
@@ -54,9 +53,8 @@ class PaymentController extends Controller
         $payment = $this->paymentService->findById($id);
         return Inertia::render('Payments/Edit', [
             'payment' => $payment,
-            'bills' => Bill::select('id', 'bill_number')->get(),
-            'tenants' => Tenant::select('id', 'name')->get(),
-            'paymentMethods' => PaymentMethod::where('is_active', true)->select('id', 'name')->get(),
+            'paymentContext' => $this->paymentService->resolveExistingContext($payment),
+            ...$this->paymentService->getOptions(),
         ]);
     }
 

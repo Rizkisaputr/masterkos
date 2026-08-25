@@ -81,6 +81,11 @@ class Bill extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function reminderEvents()
+    {
+        return $this->hasMany(BillReminderEvent::class);
+    }
+
     public function scopeUnpaid($query)
     {
         return $query->whereIn('status', [BillStatus::Unpaid, BillStatus::Partial]);

@@ -20,6 +20,7 @@ class PaymentConfirmedNotification extends Notification
     public function toArray(object $notifiable): array
     {
         return [
+            'company_id' => $this->payment->bill->property->company_id,
             'category' => 'payment_confirmed',
             'title' => 'Pembayaran Dikonfirmasi',
             'message' => "Pembayaran {$this->payment->payment_number} sebesar Rp " . number_format($this->payment->amount, 0, ',', '.') . " telah dikonfirmasi",

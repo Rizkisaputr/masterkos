@@ -40,14 +40,15 @@ function logout() {
         <!-- Mobile hamburger -->
         <button
             @click="$emit('toggle-sidebar')"
-            class="lg:hidden text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 lg:hidden dark:text-gray-300 dark:hover:bg-gray-700"
+            aria-label="Buka menu navigasi"
         >
             <Menu class="h-6 w-6" />
         </button>
 
         <!-- Breadcrumb -->
-        <div class="flex-1">
-            <nav class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+        <div class="min-w-0 flex-1">
+            <nav class="flex min-w-0 items-center space-x-2 overflow-hidden text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
                 <Link :href="route('dashboard')" class="hover:text-gray-700 dark:hover:text-gray-200">Beranda</Link>
                 <span v-if="$page.props?.breadcrumbs">
                     <template v-for="(crumb, i) in $page.props.breadcrumbs" :key="i">

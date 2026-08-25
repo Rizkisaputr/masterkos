@@ -7,7 +7,7 @@ import Card from '@/Components/Card.vue';
 import FormInput from '@/Components/FormInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
 import CurrencyInput from '@/Components/CurrencyInput.vue';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 
 const props = defineProps({
     contract: Object,
@@ -30,6 +30,9 @@ const form = useForm({
     deposit_amount: props.contract.deposit_amount ?? '',
     administration_fee: props.contract.administration_fee ?? '',
     due_day: props.contract.due_day ?? '',
+    billing_anchor_date: dateValue(props.contract.billing_anchor_date),
+    billing_interval_months: props.contract.billing_interval_months ?? '',
+    next_due_date: dateValue(props.contract.next_due_date),
     late_fee_type: props.contract.late_fee_type || 'percentage',
     late_fee_amount: props.contract.late_fee_amount ?? '',
     status: props.contract.status || 'draft',
@@ -41,6 +44,16 @@ const propertyOptions = computed(() => Object.entries(props.properties || {}).ma
 const roomOptions = computed(() => (props.rooms || [])
     .filter(room => !form.property_id || room.property_id === Number(form.property_id))
     .map(room => ({ value: room.id, label: room.name ? `${room.code} - ${room.name}` : room.code })));
+
+watch(() => form.rental_cycle, cycle => {
+    const intervals = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12 };
+    if (intervals[cycle] && !form.billing_interval_months) form.billing_interval_months = intervals[cycle];
+    if (!intervals[cycle]) {
+        form.billing_anchor_date = '';
+        form.billing_interval_months = '';
+        form.next_due_date = '';
+    }
+});
 
 function submit() {
     form.put(route('rental-contracts.update', props.contract.id));
@@ -98,6 +111,16 @@ function submit() {
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormInput v-model="form.due_day" label="Tanggal Jatuh Tempo (1-31)" :error="form.errors.due_day" type="number" min="1" max="31" />
                         <FormSelect v-model="form.late_fee_type" label="Tipe Denda" :options="[{value: 'percentage', label: 'Persentase'}, {value: 'fixed', label: 'Nominal Tetap'}]" :error="form.errors.late_fee_type" />
+                    </div>
+
+                    <div v-if="['monthly','quarterly','semiannual','annual'].includes(form.rental_cycle)" class="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
+                        <h2 class="font-semibold text-gray-900 dark:text-white">Jadwal tagihan otomatis</h2>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">Kontrak tanpa jadwal lengkap akan dilewati generator. Jangan isi tanggal berdasarkan perkiraan yang tidak terverifikasi.</p>
+                        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                            <FormInput v-model="form.billing_anchor_date" label="Tanggal anchor" :error="form.errors.billing_anchor_date" type="date" />
+                            <FormInput v-model="form.billing_interval_months" label="Interval (bulan)" :error="form.errors.billing_interval_months" type="number" min="1" max="120" />
+                            <FormInput v-model="form.next_due_date" label="Jatuh tempo berikutnya" :error="form.errors.next_due_date" type="date" />
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

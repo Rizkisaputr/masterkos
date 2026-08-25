@@ -12,23 +12,22 @@ use Tests\TestCase;
 
 class RoomTransferTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Concerns\SetsCompanyContext;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $user = User::factory()->create();
-        $user->assignRole('superadmin');
-        $this->actingAs($user);
+        $this->actingAsCompanySuperAdmin();
     }
 
     public function test_room_transfer_can_be_created(): void
     {
         $contract = RentalContract::factory()->create();
-        $tenant = Tenant::factory()->create();
-        $fromRoom = Room::factory()->create();
-        $toRoom = Room::factory()->create();
+        $tenant = $contract->tenant;
+        $fromRoom = $contract->room;
+        $fromRoom->update(['status' => 'occupied']);
+        $toRoom = Room::factory()->create(['property_id' => $contract->property_id, 'status' => 'available']);
 
         $response = $this->post(route('room-transfers.store'), [
             'tenant_id' => $tenant->id,

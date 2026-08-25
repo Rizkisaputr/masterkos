@@ -12,20 +12,18 @@ use Tests\TestCase;
 
 class TenantDocumentTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, \Tests\Concerns\SetsCompanyContext;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $user = User::factory()->create();
-        $user->assignRole('superadmin');
-        $this->actingAs($user);
+        $this->actingAsCompanySuperAdmin();
     }
 
     public function test_tenant_document_can_be_created(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $tenant = Tenant::factory()->create();
 
         $response = $this->post(route('tenant-documents.store'), [
@@ -59,6 +57,23 @@ class TenantDocumentTest extends TestCase
         });
     }
 
+    public function test_identity_card_type_is_rendered_as_ktp_in_list_and_detail(): void
+    {
+        $document = TenantDocument::factory()->create(['document_type' => 'identity_card']);
+
+        $this->get(route('tenant-documents.index'))
+            ->assertSuccessful()
+            ->assertInertia(fn ($page) => $page
+                ->where('documents.data.0.document_type', 'identity_card')
+                ->where('documents.data.0.document_type_label', 'KTP'));
+
+        $this->get(route('tenant-documents.show', $document->id))
+            ->assertSuccessful()
+            ->assertInertia(fn ($page) => $page
+                ->where('document.document_type', 'identity_card')
+                ->where('document.document_type_label', 'KTP'));
+    }
+
     public function test_tenant_document_detail_is_displayed(): void
     {
         $document = TenantDocument::factory()->create();
@@ -74,7 +89,7 @@ class TenantDocumentTest extends TestCase
 
     public function test_tenant_document_can_be_updated(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $document = TenantDocument::factory()->create();
 
         $response = $this->put(route('tenant-documents.update', $document->id), [

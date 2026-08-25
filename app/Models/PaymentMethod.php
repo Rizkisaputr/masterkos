@@ -12,6 +12,7 @@ class PaymentMethod extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'company_id',
         'code',
         'name',
         'type',
@@ -21,6 +22,8 @@ class PaymentMethod extends Model
         'instructions',
         'is_active',
     ];
+
+    public function company() { return $this->belongsTo(Company::class); }
 
     protected $casts = [
         'is_active' => 'boolean',

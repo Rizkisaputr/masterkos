@@ -5,12 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Floor\StoreFloorRequest;
 use App\Http\Requests\Floor\UpdateFloorRequest;
-use App\Services\FloorService;
+use App\Models\Floor;
 use App\Services\BuildingService;
-use App\Models\Building;
+use App\Services\FloorService;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Redirect;
+use Inertia\Inertia;
 
 class FloorController extends Controller
 {
@@ -21,9 +22,10 @@ class FloorController extends Controller
 
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Floor::class);
         $filters = $request->only(['search', 'building_id']);
         $floors = $this->floorService->getAll($filters, $request->input('per_page', 15));
-        $buildings = $this->buildingService->getByProperty($request->input('property_id', 0));
+
         return Inertia::render('Floors/Index', [
             'floors' => $floors,
             'filters' => $filters,
@@ -32,26 +34,33 @@ class FloorController extends Controller
 
     public function create()
     {
-        $buildings = Building::where('is_active', true)->orderBy('name')->pluck('name', 'id');
+        Gate::authorize('create', Floor::class);
+        $buildings = $this->buildingService->getActiveList();
+
         return Inertia::render('Floors/Create', ['buildings' => $buildings]);
     }
 
     public function store(StoreFloorRequest $request)
     {
         $this->floorService->create($request->validated());
+
         return Redirect::to(route('floors.index'))->with('success', 'Lantai berhasil ditambahkan.');
     }
 
     public function show(int $id)
     {
         $floor = $this->floorService->findById($id);
+        Gate::authorize('view', $floor);
+
         return Inertia::render('Floors/Show', ['floor' => $floor]);
     }
 
     public function edit(int $id)
     {
         $floor = $this->floorService->findById($id);
-        $buildings = Building::where('is_active', true)->orderBy('name')->pluck('name', 'id');
+        Gate::authorize('update', $floor);
+        $buildings = $this->buildingService->getActiveList();
+
         return Inertia::render('Floors/Edit', [
             'floor' => $floor,
             'buildings' => $buildings,
@@ -60,13 +69,17 @@ class FloorController extends Controller
 
     public function update(UpdateFloorRequest $request, int $id)
     {
+        Gate::authorize('update', $this->floorService->findById($id));
         $this->floorService->update($id, $request->validated());
+
         return Redirect::to(route('floors.index'))->with('success', 'Lantai berhasil diperbarui.');
     }
 
     public function destroy(int $id)
     {
+        Gate::authorize('delete', $this->floorService->findById($id));
         $this->floorService->delete($id);
+
         return Redirect::back()->with('success', 'Lantai berhasil dihapus.');
     }
 }

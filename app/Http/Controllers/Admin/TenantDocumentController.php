@@ -44,7 +44,7 @@ class TenantDocumentController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('file')) {
-            $data['file_path'] = $request->file('file')->store('tenant-documents', 'public');
+            $data['file_path'] = $request->file('file')->store('tenant-documents', 'local');
         }
 
         $this->tenantDocumentService->create($data);
@@ -77,9 +77,9 @@ class TenantDocumentController extends Controller
         if ($request->hasFile('file')) {
             $document = $this->tenantDocumentService->findById($id);
             if ($document->file_path) {
-                Storage::disk('public')->delete($document->file_path);
+                Storage::disk('local')->delete($document->file_path);
             }
-            $data['file_path'] = $request->file('file')->store('tenant-documents', 'public');
+            $data['file_path'] = $request->file('file')->store('tenant-documents', 'local');
         }
 
         $this->tenantDocumentService->update($id, $data);
@@ -92,5 +92,16 @@ class TenantDocumentController extends Controller
         $this->tenantDocumentService->delete($id);
 
         return Redirect::back()->with('success', 'Dokumen penghuni berhasil dihapus.');
+    }
+
+    public function download(int $id)
+    {
+        $document = $this->tenantDocumentService->findById($id);
+        abort_unless($document->file_path && Storage::disk('local')->exists($document->file_path), 404);
+
+        return Storage::disk('local')->download(
+            $document->file_path,
+            'dokumen-' . $document->id . '.' . pathinfo($document->file_path, PATHINFO_EXTENSION)
+        );
     }
 }

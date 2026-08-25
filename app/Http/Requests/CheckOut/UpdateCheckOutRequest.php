@@ -2,17 +2,19 @@
 
 namespace App\Http\Requests\CheckOut;
 
+use App\Http\Requests\Concerns\ValidatesCompanyOwnership;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateCheckOutRequest extends FormRequest
 {
+    use ValidatesCompanyOwnership;
     public function authorize(): bool { return true; }
     public function rules(): array
     {
         return [
-            'rental_contract_id' => 'required|exists:rental_contracts,id',
-            'tenant_id' => 'required|exists:tenants,id',
-            'room_id' => 'required|exists:rooms,id',
+            'rental_contract_id' => ['required', $this->currentCompanyContractRule()],
+            'tenant_id' => ['required', $this->currentCompanyTenantRule()],
+            'room_id' => ['required', $this->currentCompanyRoomRule()],
             'check_out_at' => 'required|date',
             'room_condition' => 'nullable|string',
             'final_electricity_meter' => 'nullable|numeric|min:0',

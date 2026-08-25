@@ -7,9 +7,15 @@ use App\Models\Tenant;
 
 class TenantService
 {
+    public function __construct(private readonly CompanyContext $companyContext) {}
+
+    private function query()
+    {
+        return Tenant::query()->where('company_id', $this->companyContext->current()?->id ?? abort(403));
+    }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        $query = Tenant::query()->with('user:id,name');
+        $query = $this->query()->with('user:id,name');
         if (!empty($filters['search'])) {
             $query->where(function ($q) use ($filters) {
                 $q->where('name', 'like', "%{$filters['search']}%")
@@ -25,30 +31,32 @@ class TenantService
 
     public function findById(int $id): Tenant
     {
-        return Tenant::with(['user', 'tenantDocuments', 'rentalContracts.room'])->findOrFail($id);
+        return $this->query()->with(['user', 'tenantDocuments', 'rentalContracts.room'])->findOrFail($id);
     }
 
     public function create(array $data): Tenant
     {
+        unset($data['property_id'], $data['room_id']);
         $data['tenant_number'] = $data['tenant_number'] ?? 'TNT-' . strtoupper(\Illuminate\Support\Str::random(8));
         $data['status'] = $data['status'] ?? TenantStatus::Incoming;
+        $data['company_id'] = $this->companyContext->current()?->id ?? abort(403);
         return Tenant::create($data);
     }
 
     public function update(int $id, array $data): Tenant
     {
-        $tenant = Tenant::findOrFail($id);
+        $tenant = $this->query()->findOrFail($id);
         $tenant->update($data);
         return $tenant->fresh();
     }
 
     public function delete(int $id): void
     {
-        Tenant::findOrFail($id)->delete();
+        $this->query()->findOrFail($id)->delete();
     }
 
     public function getActiveList(): array
     {
-        return Tenant::active()->orderBy('name')->pluck('name', 'id')->toArray();
+        return $this->query()->active()->orderBy('name')->pluck('name', 'id')->toArray();
     }
 }

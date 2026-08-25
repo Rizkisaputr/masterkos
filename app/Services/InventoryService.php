@@ -7,9 +7,11 @@ use Illuminate\Support\Facades\DB;
 
 class InventoryService
 {
+    public function __construct(private readonly CompanyContext $companyContext){}
+    private function query(){ $id=$this->companyContext->current()?->id??abort(403); return Inventory::query()->whereHas('property',fn($q)=>$q->where('company_id',$id)); }
     public function getAll(array $filters = [], int $perPage = 15)
     {
-        return Inventory::query()
+        return $this->query()
             ->with(['property', 'room'])
             ->when($filters['search'] ?? null, fn($q, $s) => $q->where(function($q) use ($s) {
                 $q->where('code', 'like', "%{$s}%")
@@ -25,12 +27,13 @@ class InventoryService
 
     public function findById(int $id): Inventory
     {
-        return Inventory::with(['property', 'room'])->findOrFail($id);
+        return $this->query()->with(['property', 'room'])->findOrFail($id);
     }
 
     public function create(array $data): Inventory
     {
         return DB::transaction(function () use ($data) {
+            $this->validateOwnership($data);
             return Inventory::create($data);
         });
     }
@@ -38,7 +41,7 @@ class InventoryService
     public function update(int $id, array $data): Inventory
     {
         return DB::transaction(function () use ($id, $data) {
-            $inventory = Inventory::findOrFail($id);
+            $inventory = $this->query()->findOrFail($id); $this->validateOwnership($data);
             $inventory->update($data);
             return $inventory->fresh();
         });
@@ -46,6 +49,8 @@ class InventoryService
 
     public function delete(int $id): void
     {
-        Inventory::findOrFail($id)->delete();
+        $this->query()->findOrFail($id)->delete();
     }
+    public function getOptions():array { $id=$this->companyContext->current()?->id??abort(403); return ['properties'=>\App\Models\Property::where('company_id',$id)->get(['id','name']),'rooms'=>\App\Models\Room::whereHas('property',fn($q)=>$q->where('company_id',$id))->get(['id','property_id','name'])]; }
+    private function validateOwnership(array $data):void { $id=$this->companyContext->current()?->id??abort(403); \App\Models\Property::where('company_id',$id)->findOrFail($data['property_id']); if(!empty($data['room_id'])) \App\Models\Room::where('property_id',$data['property_id'])->findOrFail($data['room_id']); }
 }

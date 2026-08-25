@@ -3,15 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Exports\BaseExport;
-use App\Models\Bill;
-use App\Models\Expense;
-use App\Models\MaintenanceRequest;
-use App\Models\Payment;
-use App\Models\Property;
-use App\Models\RentalContract;
-use App\Models\Room;
-use App\Models\Tenant;
 use App\Services\ReportService;
+use App\Services\EffectiveFeatureService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -22,28 +15,16 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
-    public function __construct(private readonly ReportService $reportService)
+    public function __construct(
+        private readonly ReportService $reportService,
+        private readonly EffectiveFeatureService $effectiveFeatures,
+    )
     {
     }
 
     public function occupancy(Request $request): Response
     {
-        $properties = Property::withCount(['rooms', 'rooms as occupied_count' => function ($q) {
-            $q->where('status', 'occupied');
-        }])->get();
-
-        $summary = [
-            'total_rooms' => Room::count(),
-            'occupied' => Room::where('status', 'occupied')->count(),
-            'available' => Room::where('status', 'available')->count(),
-            'maintenance' => Room::where('status', 'maintenance')->count(),
-            'occupancy_rate' => Room::count() > 0 ? round((Room::where('status', 'occupied')->count() / Room::count()) * 100, 1) : 0,
-        ];
-
-        return Inertia::render('Reports/Occupancy', [
-            'properties' => $properties,
-            'summary' => $summary,
-        ]);
+        return Inertia::render('Reports/Occupancy', $this->reportService->getOccupancyReport($request->integer('property_id') ?: null));
     }
 
     public function financial(Request $request): Response
@@ -90,17 +71,14 @@ class ReportController extends Controller
     public function exportExcel(Request $request)
     {
         $type = $request->query('type', 'occupancy');
+        $this->authorizeExportType($type);
         $data = [];
         $headings = [];
 
         switch ($type) {
             case 'occupancy':
                 $headings = ['Properti', 'Total Kamar', 'Terisi', 'Tersedia', 'Rate (%)'];
-                $properties = Property::withCount(['rooms', 'rooms as occupied_count' => fn($q) => $q->where('status', 'occupied')])->get();
-                foreach ($properties as $p) {
-                    $rate = $p->rooms_count > 0 ? round(($p->occupied_count / $p->rooms_count) * 100, 1) : 0;
-                    $data[] = [$p->name, $p->rooms_count, $p->occupied_count, $p->rooms_count - $p->occupied_count, $rate];
-                }
+                $data = $this->reportService->getOccupancyExportRows();
                 break;
             case 'financial':
                 $headings = ['Bulan', 'Pemasukan', 'Pengeluaran', 'Bersih'];
@@ -108,10 +86,7 @@ class ReportController extends Controller
                 break;
             case 'tenants':
                 $headings = ['Nama', 'Telepon', 'Status', 'Total Kontrak', 'Total Tagihan'];
-                $tenants = Tenant::withCount(['rentalContracts', 'bills'])->get();
-                foreach ($tenants as $t) {
-                    $data[] = [$t->name, $t->phone, $t->status, $t->rental_contracts_count, $t->bills_count];
-                }
+                $data = $this->reportService->getTenantExportRows();
                 break;
             default:
                 $headings = ['Tidak ada data'];
@@ -124,17 +99,19 @@ class ReportController extends Controller
     public function exportPdf(Request $request)
     {
         $type = $request->query('type', 'occupancy');
+        $this->authorizeExportType($type);
         $data = [];
         $title = '';
 
         switch ($type) {
             case 'occupancy':
                 $title = 'Laporan Tingkat Hunian';
-                $data['properties'] = Property::withCount(['rooms', 'rooms as occupied_count' => fn($q) => $q->where('status', 'occupied')])->get();
+                $occupancy = $this->reportService->getOccupancyReport();
+                $data['properties'] = $occupancy['properties'];
                 $data['summary'] = [
-                    'total' => Room::count(),
-                    'occupied' => Room::where('status', 'occupied')->count(),
-                    'available' => Room::where('status', 'available')->count(),
+                    'total' => $occupancy['summary']['total_rooms'],
+                    'occupied' => $occupancy['summary']['occupied'],
+                    'available' => $occupancy['summary']['available'],
                 ];
                 break;
             case 'financial':
@@ -153,5 +130,16 @@ class ReportController extends Controller
         $pdf->loadHTML($html);
 
         return $pdf->download("laporan-{$type}-" . date('Y-m-d') . '.pdf');
+    }
+
+    private function authorizeExportType(string $type): void
+    {
+        $feature = [
+            'occupancy' => 'occupancy_reports',
+            'financial' => 'financial_reports',
+            'tenants' => 'tenant_reports',
+        ][$type] ?? null;
+
+        abort_unless($feature && $this->effectiveFeatures->hasFeature($feature), 403, 'Jenis laporan tidak tersedia untuk perusahaan ini.');
     }
 }

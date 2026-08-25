@@ -5,7 +5,6 @@ import { ref, computed } from 'vue';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { formatDateTime } from '@/Utils/date';
 import DataTable from '@/Components/DataTable.vue';
-import Badge from '@/Components/Badge.vue';
 import Card from '@/Components/Card.vue';
 import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 
@@ -23,11 +22,12 @@ const columns = [
 const meta = computed(() => { if (!props.documents?.data) return null; const { data: _, ...rest } = props.documents; return rest; });
 const rows = computed(() => (props.documents?.data || []).map(d => ({
     id: d.id,
+    document_type: d.document_type,
     document_type_label: d.document_type_label || '-',
     document_number: d.document_number || '-',
     tenant: d.tenant,
     created_at: formatDateTime(d.created_at),
-    file_path: d.file_path,
+    has_file: Boolean(d.file_path),
 })));
 
 function confirmDelete(id) { deleteId.value = id; showDeleteModal.value = true; }
@@ -35,7 +35,7 @@ function deleteRecord() { router.delete(route('tenant-documents.destroy', delete
 function handleSearch(val) { searchValue.value = val; router.get(route('tenant-documents.index'), { search: val }, { preserveState: true, replace: true }); }
 function handlePageChange(page) { router.get(route('tenant-documents.index'), { page, search: searchValue.value }, { preserveState: true, replace: true }); }
 function handleSort(field, direction) { router.get(route('tenant-documents.index'), { sort_field: field, sort_direction: direction }, { preserveState: true, replace: true }); }
-function downloadFile(filePath) { window.open('/storage/' + filePath, '_blank'); }
+function downloadFile(id) { window.open(route('tenant-documents.download', id), '_blank'); }
 </script>
 
 <template>
@@ -45,14 +45,14 @@ function downloadFile(filePath) { window.open('/storage/' + filePath, '_blank');
                 <template #header>
                     <Link :href="route('tenant-documents.create')" class="btn-primary inline-flex items-center space-x-1"><Plus class="h-4 w-4" /><span>Tambah Dokumen</span></Link>
                 </template>
-                <template #cell-document_type_label="{ row }"><Badge :type="row.document_type" /></template>
+                <template #cell-document_type_label="{ row }"><span class="inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">{{ row.document_type_label }}</span></template>
                 <template #cell-tenant.name="{ row }">
                     <span v-if="row.tenant">{{ row.tenant.name }}</span>
                     <span v-else>-</span>
                 </template>
                 <template #actions="{ row }">
                     <div class="flex items-center space-x-2">
-                        <button @click="downloadFile(row.file_path)" class="text-blue-600 hover:text-blue-800" title="Unduh">
+                        <button v-if="row.has_file" @click="downloadFile(row.id)" class="text-blue-600 hover:text-blue-800" title="Unduh">
                             <Download class="h-4 w-4" />
                         </button>
                         <Link :href="route('tenant-documents.show', row.id)" class="text-green-600 hover:text-green-800"><Eye class="h-4 w-4" /></Link>

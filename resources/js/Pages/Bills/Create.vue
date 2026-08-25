@@ -4,27 +4,51 @@ import { ArrowLeft, Save } from '@lucide/vue';
 import { useForm } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Card from '@/Components/Card.vue';
-import FormInput from '@/Components/FormInput.vue';
 import CurrencyInput from '@/Components/CurrencyInput.vue';
 import FormSelect from '@/Components/FormSelect.vue';
+import axios from 'axios';
+import { ref, watch } from 'vue';
 
-const props = defineProps({ tenants: Array, contracts: Array, properties: Array, rooms: Array });
+const props = defineProps({ tenants: Array });
+const tenantContext = ref(null);
+const lookupError = ref('');
+const loadingContext = ref(false);
+let lookupSequence = 0;
 
 const form = useForm({
     tenant_id: '',
-    rental_contract_id: '',
-    property_id: '',
-    room_id: '',
-    billing_period_start: '',
-    billing_period_end: '',
-    bill_date: '',
-    due_date: '',
     subtotal: '',
     discount: 0,
     late_fee: 0,
     status: 'draft',
     notes: '',
 });
+
+watch(() => form.tenant_id, async tenantId => {
+    const sequence = ++lookupSequence;
+    tenantContext.value = null;
+    lookupError.value = '';
+    form.subtotal = '';
+    form.clearErrors('tenant_id');
+    if (!tenantId) return;
+
+    loadingContext.value = true;
+    try {
+        const { data } = await axios.get(route('bills.tenant-context', tenantId));
+        if (sequence !== lookupSequence) return;
+        tenantContext.value = data;
+        form.subtotal = data.suggested_subtotal;
+    } catch (error) {
+        if (sequence !== lookupSequence) return;
+        lookupError.value = error.response?.data?.errors?.tenant_id?.[0] || 'Konteks tagihan penghuni tidak dapat dimuat.';
+    } finally {
+        if (sequence === lookupSequence) loadingContext.value = false;
+    }
+});
+
+const formatDate = value => value
+    ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`))
+    : '-';
 
 function submit() {
     form.post(route('bills.store'));
@@ -47,24 +71,17 @@ function submit() {
 
             <Card>
                 <form @submit.prevent="submit" class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormSelect v-model="form.tenant_id" label="Penghuni" :options="(tenants || []).map(t => ({value: t.id, label: t.name}))" :error="form.errors.tenant_id" required />
-                        <FormSelect v-model="form.rental_contract_id" label="Kontrak Sewa" :options="(contracts || []).map(c => ({value: c.id, label: c.contract_number}))" :error="form.errors.rental_contract_id" />
-                    </div>
+                    <FormSelect v-model="form.tenant_id" label="Penghuni" :options="(tenants || []).map(t => ({value: t.id, label: t.name}))" :error="form.errors.tenant_id || lookupError" required />
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormSelect v-model="form.property_id" label="Properti" :options="(properties || []).map(p => ({value: p.id, label: p.name}))" :error="form.errors.property_id" required />
-                        <FormSelect v-model="form.room_id" label="Kamar" :options="(rooms || []).map(r => ({value: r.id, label: r.name || r.code}))" :error="form.errors.room_id" required />
-                    </div>
+                    <div v-if="loadingContext" class="rounded-lg border border-gray-200 p-4 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">Memuat kontrak dan jadwal tagihan...</div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.billing_period_start" label="Periode Awal" :error="form.errors.billing_period_start" type="date" required />
-                        <FormInput v-model="form.billing_period_end" label="Periode Akhir" :error="form.errors.billing_period_end" type="date" required />
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput v-model="form.bill_date" label="Tanggal Tagihan" :error="form.errors.bill_date" type="date" required />
-                        <FormInput v-model="form.due_date" label="Jatuh Tempo" :error="form.errors.due_date" type="date" required />
+                    <div v-if="tenantContext" class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+                        <div class="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
+                            <div><p class="text-gray-500 dark:text-gray-400">Kontrak Aktif</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ tenantContext.contract.contract_number }}</p></div>
+                            <div><p class="text-gray-500 dark:text-gray-400">Properti / Kamar</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ tenantContext.property.name }} / {{ tenantContext.room.code }}</p></div>
+                            <div><p class="text-gray-500 dark:text-gray-400">Periode Tagihan</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ formatDate(tenantContext.billing_period_start) }} – {{ formatDate(tenantContext.billing_period_end) }}</p></div>
+                            <div><p class="text-gray-500 dark:text-gray-400">Jatuh Tempo</p><p class="mt-1 font-semibold text-gray-900 dark:text-white">{{ formatDate(tenantContext.due_date) }}</p></div>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -91,7 +108,7 @@ function submit() {
 
                     <div class="flex items-center justify-end space-x-3">
                         <Link :href="route('bills.index')" class="btn-secondary">Batal</Link>
-                        <button type="submit" class="btn-primary inline-flex items-center space-x-1" :disabled="form.processing">
+                        <button type="submit" class="btn-primary inline-flex items-center space-x-1" :disabled="form.processing || loadingContext || !tenantContext">
                             <Save class="h-4 w-4" />
                             <span>Simpan</span>
                         </button>

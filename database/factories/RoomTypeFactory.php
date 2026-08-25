@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Company;
 use App\Models\RoomType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -21,6 +22,7 @@ class RoomTypeFactory extends Factory
         $bathroom = ['private', 'shared', 'none'];
 
         return [
+            'company_id' => fn () => app(\App\Services\CompanyContext::class)->current()?->id ?? Company::factory(),
             'code' => fake()->unique()->regexify('RT-[0-9]{3}'),
             'name' => fake()->randomElement($names),
             'slug' => fake()->slug(),

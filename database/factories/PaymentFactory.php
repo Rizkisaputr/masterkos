@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PaymentFactory extends Factory
 {
+    public function configure(): static
+    {
+        return $this->afterMaking(function (Payment $payment) { $bill=\App\Models\Bill::find($payment->bill_id); if($bill) $payment->tenant_id=$bill->tenant_id; });
+    }
     /**
      * Define the model's default state.
      *

@@ -1,13 +1,13 @@
 <?php
 namespace Tests\Feature;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\SetsCompanyContext;
 use Tests\TestCase;
 class SettingsTest extends TestCase
 {
-    use RefreshDatabase;
-    protected function setUp(): void { parent::setUp(); $this->seed(\Database\Seeders\RolePermissionSeeder::class); $user=User::factory()->create(); $user->assignRole('superadmin'); $this->actingAs($user); }
+    use RefreshDatabase, SetsCompanyContext;
+    protected function setUp(): void { parent::setUp(); $this->seed(\Database\Seeders\RolePermissionSeeder::class); $this->actingAsCompanySuperAdmin(); }
     public function test_all_setting_submenus_load(): void
     {
         foreach (['business-profile','payment-accounts','contract-template','late-fee'] as $group) $this->get(route('settings.edit',$group))->assertOk()->assertInertia(fn(Assert $page)=>$page->component('Settings/Edit'));

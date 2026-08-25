@@ -12,6 +12,7 @@ class ExpenseCategoryFactory extends Factory
     public function definition(): array
     {
         return [
+            'company_id' => fn () => app(\App\Services\CompanyContext::class)->current()?->id ?? \App\Models\Company::factory(),
             'code' => 'EC-' . strtoupper(fake()->unique()->lexify('???')),
             'name' => fake()->randomElement(['Listrik', 'Air', 'Kebersihan', 'Keamanan', 'Perawatan', 'Gaji Staff']),
             'is_active' => true,
