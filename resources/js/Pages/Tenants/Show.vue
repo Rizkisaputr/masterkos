@@ -200,7 +200,7 @@ const readinessItems = [
                                 <Badge :type="contract.status" />
                             </div>
                             <div class="mt-1 text-xs text-gray-500">
-                                {{ contract.start_date }} s/d {{ contract.end_date || '-' }}
+                                {{ contract.start_date }} s/d {{ contract.end_date || 'Tidak ditentukan' }}
                             </div>
                         </div>
                     </Card>

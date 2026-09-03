@@ -71,7 +71,7 @@ function formatPrice(val) { return val ? 'Rp ' + Number(val).toLocaleString('id-
                     <dl class="space-y-4">
                         <div>
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Periode Sewa</dt>
-                            <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ contract.start_date || '-' }} s/d {{ contract.end_date || '-' }}</dd>
+                            <dd class="text-sm font-medium text-gray-900 dark:text-white">{{ contract.start_date || '-' }} s/d {{ contract.end_date || 'Tidak ditentukan' }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Siklus Sewa</dt>

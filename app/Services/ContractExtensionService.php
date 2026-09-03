@@ -7,6 +7,7 @@ use App\Enums\ContractStatus;
 use App\Models\ContractExtension;
 use App\Models\RentalContract;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ContractExtensionService
 {
@@ -68,6 +69,12 @@ class ContractExtensionService
         return DB::transaction(function () use ($data) {
             $companyId = $this->companyContext->current()?->id ?? abort(403);
             $contract = RentalContract::whereHas('property', fn ($q) => $q->where('company_id', $companyId))->findOrFail($data['rental_contract_id']);
+
+            if ($contract->end_date === null) {
+                throw ValidationException::withMessages([
+                    'rental_contract_id' => 'Kontrak bulanan berjalan tidak memerlukan perpanjangan. Akhiri melalui proses check-out.',
+                ]);
+            }
 
             if (!in_array($contract->status, [ContractStatus::Active, ContractStatus::Expiring])) {
                 throw new \InvalidArgumentException('Hanya kontrak aktif atau expiring yang dapat diperpanjang.');

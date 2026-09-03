@@ -50,7 +50,10 @@ class CheckOutService
                 'tenant_id' => $contract->tenant_id,
                 'room_id' => $contract->room_id,
             ]);
-            $contract->update(['status' => ContractStatus::Completed]);
+            $contract->update([
+                'end_date' => $contract->end_date ?? \Carbon\CarbonImmutable::parse($data['check_out_at'])->toDateString(),
+                'status' => ContractStatus::Completed,
+            ]);
             $contract->room()->update(['status' => RoomStatus::Available]);
             $contract->tenant()->update(['status' => TenantStatus::CheckedOut]);
 

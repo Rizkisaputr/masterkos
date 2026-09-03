@@ -120,6 +120,7 @@ class RentalContractService
 
     public function create(array $data): RentalContract
     {
+        unset($data['lease_term_type']);
         $onboarding = (bool) ($data['onboarding'] ?? false);
         unset($data['onboarding']);
         $companyId = $this->companyContext->current()?->id ?? abort(403);
@@ -161,6 +162,7 @@ class RentalContractService
 
     public function update(int $id, array $data): RentalContract
     {
+        unset($data['lease_term_type']);
         return DB::transaction(function () use ($id, $data) {
             $contract = $this->query()->findOrFail($id);
             $old = $contract->only(['billing_anchor_date', 'billing_interval_months', 'next_due_date']);

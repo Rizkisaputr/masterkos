@@ -233,6 +233,9 @@ class BillService
 
                 $timezone = $businessDate->getTimezone()->getName();
                 $dueDate = CarbonImmutable::createFromFormat('Y-m-d', $contract->next_due_date->toDateString(), $timezone)->startOfDay();
+                if ($contract->end_date !== null && $dueDate->greaterThan($contract->end_date)) {
+                    return ['status' => 'contract_ended'];
+                }
                 if ($dueDate->toDateString() > $businessDate->addDays(self::GENERATION_LEAD_DAYS)->toDateString()) {
                     return ['status' => 'not_due'];
                 }

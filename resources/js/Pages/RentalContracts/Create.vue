@@ -21,6 +21,7 @@ const form = useForm({
     property_id: props.onboarding?.property_id || '',
     room_id: props.onboarding?.room_id || '',
     start_date: '',
+    lease_term_type: 'fixed_term',
     end_date: '',
     rental_cycle: 'monthly',
     rental_duration: '',
@@ -59,6 +60,20 @@ watch(() => form.rental_cycle, cycle => {
     }
 });
 
+watch(() => form.lease_term_type, type => {
+    if (type === 'open_ended') {
+        form.end_date = '';
+        form.rental_cycle = 'monthly';
+        form.billing_interval_months = 1;
+        form.status = 'active';
+        if (!form.billing_anchor_date) form.billing_anchor_date = form.start_date;
+    }
+});
+
+watch(() => form.start_date, value => {
+    if (form.lease_term_type === 'open_ended' && !form.billing_anchor_date) form.billing_anchor_date = value;
+});
+
 function submit() {
     form.post(route('rental-contracts.store'));
 }
@@ -93,13 +108,19 @@ function submit() {
                         <CurrencyInput v-model="form.rental_price" label="Harga Sewa" :error="form.errors.rental_price" required />
                     </div>
 
+                    <FormSelect v-model="form.lease_term_type" label="Jenis Masa Sewa" :options="[
+                        {value: 'open_ended', label: 'Bulanan Berjalan / Tanpa Tanggal Akhir'},
+                        {value: 'fixed_term', label: 'Kontrak dengan Tanggal Berakhir'},
+                    ]" :error="form.errors.lease_term_type" required />
+
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormInput v-model="form.start_date" label="Tanggal Mulai" :error="form.errors.start_date" type="date" />
-                        <FormInput v-model="form.end_date" label="Tanggal Berakhir" :error="form.errors.end_date" type="date" />
+                        <FormInput v-if="form.lease_term_type === 'fixed_term'" v-model="form.end_date" label="Tanggal Berakhir" :error="form.errors.end_date" type="date" />
+                        <div v-else class="rounded-lg bg-gray-50 p-3 text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-300">Tanggal berakhir: <strong>Tidak ditentukan</strong></div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormSelect v-model="form.rental_cycle" label="Siklus Sewa" :options="[
+                        <FormSelect v-model="form.rental_cycle" label="Siklus Sewa" :disabled="form.lease_term_type === 'open_ended'" :options="[
                             {value: 'daily', label: 'Harian'},
                             {value: 'weekly', label: 'Mingguan'},
                             {value: 'monthly', label: 'Bulanan'},

@@ -108,7 +108,7 @@ const statusColor = (status) => {
                                 <tr v-for="c in upcomingContracts" :key="c.id" class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                                     <td class="px-3 py-2 text-sm text-gray-900 dark:text-white">{{ c.tenant?.name || '-' }}</td>
                                     <td class="px-3 py-2 text-sm text-gray-500">{{ c.property?.name || '-' }}</td>
-                                    <td class="px-3 py-2 text-sm text-gray-500">{{ c.end_date || '-' }}</td>
+                                    <td class="px-3 py-2 text-sm text-gray-500">{{ c.end_date || 'Tidak ditentukan' }}</td>
                                 </tr>
                             </tbody>
                         </table>

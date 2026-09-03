@@ -30,7 +30,7 @@ const rows = computed(() => (props.rentalContracts?.data || []).map(c => ({
     tenant_name: c.tenant?.name || '-',
     property_name: c.property?.name || '-',
     start_date: c.start_date || '-',
-    end_date: c.end_date || '-',
+    end_date: c.end_date || 'Tidak ditentukan',
     rental_price_label: c.rental_price ? 'Rp ' + Number(c.rental_price).toLocaleString('id-ID') : '-',
     status: c.status,
     status_label: c.status || '-',
